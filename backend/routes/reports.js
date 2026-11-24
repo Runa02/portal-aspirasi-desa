@@ -54,6 +54,10 @@ function handleError(error, res) {
 }
 
 router.get("/", async (req, res) => {
+  const reportType = validReportType.includes(req.query.report_type)
+    ? req.query.report_type
+    : "pengaduan";
+
   try {
     const result = await pool.query(`
       SELECT
@@ -91,10 +95,10 @@ router.get("/", async (req, res) => {
         GROUP BY report_id
       ) att ON r.id = att.report_id
 
-      WHERE r.report_type = 'pengaduan'
+      WHERE r.report_type = $1
 
       ORDER BY r.created_at DESC
-    `);
+    `, [reportType]);
 
     res.status(200).json({
       message: "Berhasil mengambil semua pengaduan",
@@ -106,6 +110,10 @@ router.get("/", async (req, res) => {
 });
 
 router.get("/counts", async (req, res) => {
+  const reportType = validReportType.includes(req.query.report_type)
+    ? req.query.report_type
+    : "pengaduan";
+
   try {
     const result = await pool.query(`
       SELECT
@@ -123,8 +131,8 @@ router.get("/counts", async (req, res) => {
           WHERE status = 'ditolak'
         )::INTEGER AS ditolak
       FROM reports
-      WHERE report_type = 'pengaduan'
-    `);
+      WHERE report_type = $1
+    `, [reportType]);
 
     res.status(200).json({
       message: "Berhasil mengambil statistik pengaduan",
@@ -159,9 +167,22 @@ router.get("/:id", async (req, res) => {
   }
 
   try {
-    const result = await pool.query("SELECT * FROM reports WHERE id = $1", [
-      req.params.id,
-    ]);
+    const result = await pool.query(
+      `SELECT
+        r.*,
+        u.name AS reporter,
+        up.phone,
+        up.address,
+        w.name AS village,
+        c.name AS category
+       FROM reports r
+       JOIN users u ON r.user_id = u.id
+       LEFT JOIN user_profiles up ON u.id = up.user_id
+       LEFT JOIN wilayahs w ON up.wilayah_id = w.id
+       JOIN categories c ON r.category_id = c.id
+       WHERE r.id = $1`,
+      [req.params.id],
+    );
 
     if (result.rows.length === 0) {
       return res.status(404).json({
@@ -169,9 +190,47 @@ router.get("/:id", async (req, res) => {
       });
     }
 
+    const [history, assignments, attachments, comments] = await Promise.all([
+      pool.query(
+        `SELECT h.*, u.name AS changed_by_name
+         FROM report_status_history h
+         JOIN users u ON h.changed_by = u.id
+         WHERE h.report_id = $1
+         ORDER BY h.changed_at DESC`,
+        [req.params.id],
+      ),
+      pool.query(
+        `SELECT a.*, u.name AS officer_name, admin.name AS assigned_by_name
+         FROM report_assignments a
+         JOIN users u ON a.officer_id = u.id
+         JOIN users admin ON a.assigned_by = admin.id
+         WHERE a.report_id = $1
+         ORDER BY a.assigned_at DESC`,
+        [req.params.id],
+      ),
+      pool.query(
+        "SELECT * FROM report_attachments WHERE report_id = $1 ORDER BY uploaded_at DESC",
+        [req.params.id],
+      ),
+      pool.query(
+        `SELECT c.*, u.name AS user_name
+         FROM comments c
+         JOIN users u ON c.user_id = u.id
+         WHERE c.report_id = $1
+         ORDER BY c.created_at DESC`,
+        [req.params.id],
+      ),
+    ]);
+
     res.status(200).json({
       message: "Berhasil mengambil laporan",
-      data: result.rows[0],
+      data: {
+        ...result.rows[0],
+        history: history.rows,
+        assignments: assignments.rows,
+        attachments: attachments.rows,
+        comments: comments.rows,
+      },
     });
   } catch (error) {
     handleError(error, res);
@@ -251,6 +310,75 @@ router.post("/", async (req, res) => {
 
     res.status(201).json({
       message: "Laporan berhasil dibuat",
+      data: result.rows[0],
+    });
+  } catch (error) {
+    handleError(error, res);
+  }
+});
+
+// Update status laporan tanpa harus mengirim ulang seluruh detail laporan.
+router.patch("/:id/status", async (req, res) => {
+  const { status, note = "", changed_by, officer_id = null } = req.body || {};
+
+  if (
+    !validId(req.params.id) ||
+    !validStatus.includes(status) ||
+    !validId(changed_by) ||
+    typeof note !== "string" ||
+    note.length > 2000 ||
+    (officer_id !== null && !validId(officer_id))
+  ) {
+    return res.status(400).json({ message: "Status laporan tidak valid" });
+  }
+
+  try {
+    const client = await pool.connect();
+    let result;
+    try {
+      await client.query("BEGIN");
+      const current = await client.query(
+        "SELECT status FROM reports WHERE id = $1 FOR UPDATE",
+        [req.params.id],
+      );
+      if (current.rows.length === 0) {
+        await client.query("ROLLBACK");
+        return res.status(404).json({ message: "Laporan tidak ditemukan" });
+      }
+
+      const previousStatus = current.rows[0].status;
+      result = await client.query(
+        `UPDATE reports
+         SET status = $1, updated_at = NOW()
+         WHERE id = $2
+         RETURNING *`,
+        [status, req.params.id],
+      );
+      await client.query(
+        `INSERT INTO report_status_history
+          (report_id, changed_by, previous_status, new_status, note)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [req.params.id, changed_by, previousStatus, status, note.trim() || null],
+      );
+
+      if (status === "diproses" && officer_id !== null) {
+        await client.query(
+          `INSERT INTO report_assignments
+            (report_id, officer_id, assigned_by, note)
+           VALUES ($1, $2, $3, $4)`,
+          [req.params.id, officer_id, changed_by, note.trim() || null],
+        );
+      }
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+
+    res.status(200).json({
+      message: "Status laporan berhasil diperbarui",
       data: result.rows[0],
     });
   } catch (error) {

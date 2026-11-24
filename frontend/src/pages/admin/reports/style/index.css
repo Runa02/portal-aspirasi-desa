@@ -20,3 +20,59 @@
     grid-template-columns: 1fr;
   }
 }
+
+.report-status-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(27, 42, 62, .38);
+}
+.report-status-modal {
+  width: min(420px, 100%);
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(25, 42, 66, .2);
+}
+.report-status-modal-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.report-status-modal-heading > div { display: flex; align-items: flex-start; gap: 8px; color: #17735d; }
+.report-status-modal-heading span { display: flex; flex-direction: column; gap: 4px; }
+.report-status-modal-heading b { color: #2d3e55; font: 700 13px "Plus Jakarta Sans"; }
+.report-status-modal-heading small { color: #8593a6; font-size: 9px; line-height: 1.4; }
+.report-status-modal-close { border: 0; background: transparent; color: #8d9aad; font-size: 22px; line-height: 1; cursor: pointer; }
+.report-status-field { display: flex; flex-direction: column; gap: 7px; color: #52647b; font-size: 10px; font-weight: 700; }
+.report-status-field select { height: 36px; padding: 0 10px; border: 1px solid #dfe6ee; border-radius: 7px; color: #40536b; background: #f8fafc; font: 500 10px "DM Sans"; }
+.report-status-modal-error { margin: 9px 0 0; color: #c6535b; font-size: 9px; }
+.report-status-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.report-status-modal-actions button { padding: 8px 12px; border: 1px solid #e0e6ed; border-radius: 6px; background: #fff; color: #69798e; font: 700 10px "DM Sans"; cursor: pointer; }
+.report-status-modal-actions button.confirm { border-color: #237660; background: #237660; color: #fff; }
+.report-status-modal-actions button:disabled { cursor: wait; opacity: .65; }
+
+.report-page-size-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 31px;
+  padding: 0 8px 0 10px;
+  border: 1px solid #e7ecf2;
+  border-radius: 7px;
+  background: #f5f7fa;
+  color: #7b899b;
+  font-size: 9px;
+  white-space: nowrap;
+}
+.report-page-size-select select {
+  min-width: 28px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #53647a;
+  background: transparent;
+  font: 700 9px "DM Sans";
+  cursor: pointer;
+}
+.report-page-size-select svg { color: #8391a2; }

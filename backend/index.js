@@ -8,12 +8,14 @@ const PORT = process.env.PORT || 3000;
 
 const reportsRoutes = require("./routes/reports");
 const authRoutes = require("./routes/auth");
+const usersRoutes = require("./routes/users");
 
 app.use(cors());
 app.use(express.json({ limit: "8mb" }));
 
 app.use("/api/reports", reportsRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/users", usersRoutes);
 
 app.get("/", (req, res) => {
   res.json({

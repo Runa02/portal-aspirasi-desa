@@ -6,14 +6,11 @@ import {
   Plus,
   Search,
   UsersRound,
-  Wrench,
   Archive,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import AdminSidebar from "../components/AdminSidebar.jsx";
-import AdminTopbar from "../components/AdminTopbar.jsx";
 import ReportTable from "./components/ReportTable.jsx";
 import "./style/index.css";
 
@@ -23,16 +20,15 @@ const API_URL = (
 
 const API_URL_SUMMARY = `${API_URL}/counts`;
 
-const PAGE_SIZE = 10;
+const DEFAULT_PAGE_SIZE = 10;
 
-export default function IndexReports() {
+export default function IndexReports({ reportType = "pengaduan" }) {
+  const isAspiration = reportType === "aspirasi";
   const navigate = useNavigate();
-  const [active, setActive] = useState("Pengaduan Masalah");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Semua Kategori");
   const [tab, setTab] = useState("all");
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
   const [selectedIds, setSelectedIds] = useState([]);
   const [page, setPage] = useState(1);
@@ -92,7 +88,7 @@ export default function IndexReports() {
         setLoading(true);
         setError("");
 
-        const response = await fetch(API_URL, {
+        const response = await fetch(`${API_URL}?report_type=${reportType}`, {
           signal: controller.signal,
         });
 
@@ -180,7 +176,7 @@ export default function IndexReports() {
         setSummaryLoading(true);
         setSummaryError("");
 
-        const response = await fetch(API_URL_SUMMARY, {
+        const response = await fetch(`${API_URL_SUMMARY}?report_type=${reportType}`, {
           signal: controller.signal,
         });
 
@@ -235,7 +231,7 @@ export default function IndexReports() {
     fetchReports();
 
     return () => controller.abort();
-  }, []);
+  }, [reportType]);
 
   const filteredReports = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -274,15 +270,15 @@ export default function IndexReports() {
     [reports],
   );
 
-  const totalPages = Math.max(1, Math.ceil(filteredReports.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filteredReports.length / pageSize));
   const paginatedReports = filteredReports.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE,
+    (page - 1) * pageSize,
+    page * pageSize,
   );
 
   useEffect(() => {
     setPage(1);
-  }, [category, query, tab]);
+  }, [category, query, tab, pageSize]);
 
   useEffect(() => {
     setPage((currentPage) => Math.min(currentPage, totalPages));
@@ -333,22 +329,14 @@ export default function IndexReports() {
   ];
 
   return (
-    <div className="admin-page reports-page report-queue-page">
-      <AdminSidebar
-        active={active}
-        setActive={setActive}
-        open={sidebarOpen}
-        setOpen={setSidebarOpen}
-      />
-      <div className="admin-content">
-        <AdminTopbar setOpen={setSidebarOpen} />
-        <main className="admin-main reports-main">
+    <main className="admin-main reports-main report-queue-page">
           <div className="report-queue-heading">
             <div>
-              <h1>Manajemen Pengaduan Warga</h1>
+              <h1>{isAspiration ? "Manajemen Aspirasi & Usulan Warga" : "Manajemen Pengaduan Warga"}</h1>
               <p>
-                Kelola verifikasi, penugasan tim lapangan, dan pantau status
-                tindak lanjut aduan.
+                {isAspiration
+                  ? "Kelola usulan pembangunan warga dan pantau status tindak lanjutnya."
+                  : "Kelola verifikasi, penugasan tim lapangan, dan pantau status tindak lanjut aduan."}
               </p>
             </div>
             <div className="report-heading-actions">
@@ -358,9 +346,15 @@ export default function IndexReports() {
               <button
                 type="button"
                 className="manual-report"
-                onClick={() => navigate("/admin/reports/form")}
+                onClick={() =>
+                  navigate(
+                    isAspiration
+                      ? "/admin/reports/form?report_type=aspirasi"
+                      : "/admin/reports/form",
+                  )
+                }
               >
-                <Plus size={13} /> Buat Pengaduan
+                <Plus size={13} /> {isAspiration ? "Input Aspirasi" : "Buat Pengaduan"}
               </button>
             </div>
           </div>
@@ -418,10 +412,22 @@ export default function IndexReports() {
                 </select>
                 <ChevronDown size={14} />
               </label>
+              <label className="report-page-size-select">
+                <span>Tampilkan</span>
+                <select
+                  value={pageSize}
+                  onChange={(event) => setPageSize(Number(event.target.value))}
+                  aria-label="Jumlah data per halaman"
+                >
+                  <option value={10}>10</option>
+                  <option value={20}>20</option>
+                  <option value={50}>50</option>
+                </select>
+              </label>
             </div>
           </section>
           {loading && (
-            <div className="reports-feedback">Memuat data pengaduan...</div>
+            <div className="reports-feedback">Memuat data {isAspiration ? "aspirasi" : "pengaduan"}...</div>
           )}
           {error && (
             <div className="reports-feedback error">
@@ -436,11 +442,20 @@ export default function IndexReports() {
             page={page}
             totalPages={totalPages}
             totalItems={filteredReports.length}
-            pageSize={PAGE_SIZE}
+            pageSize={pageSize}
             onPageChange={setPage}
+            onAction={(report) => {
+              if (report.status === "diproses") {
+                navigate(
+                  `/admin/reports/status/${encodeURIComponent(report.id)}${reportType === "aspirasi" ? "?report_type=aspirasi" : ""}`,
+                );
+              } else if (report.status === "diajukan") {
+                navigate(
+                  `/admin/reports/verification?ticket=${encodeURIComponent(report.id)}${reportType === "aspirasi" ? "&report_type=aspirasi" : ""}`,
+                );
+              }
+            }}
           />
-        </main>
-      </div>
-    </div>
+    </main>
   );
 }

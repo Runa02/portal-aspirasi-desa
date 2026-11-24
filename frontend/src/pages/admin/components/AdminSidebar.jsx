@@ -2,17 +2,18 @@ import {
   AlertCircle,
   Building2,
   ClipboardCheck,
-  CheckCircle2,
   ChevronDown,
-  FileBarChart,
-  FolderTree,
   LayoutDashboard,
   LogOut,
   MessageSquare,
-  MapPin,
   Settings,
-  Users,
   X,
+  UserGroup,
+  UserRoundCog,
+  Folder,
+  Map,
+  Building,
+  FolderOpen,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -21,21 +22,17 @@ const menu = [
   ["Ringkasan", LayoutDashboard, "/admin/dashboard"],
   ["Pengaduan Masalah", AlertCircle, "/admin/reports"],
   ["Aspirasi & Usulan Warga", MessageSquare, "/admin/aspirasi"],
-  ["Manajemen Pengguna", Users, "/admin/pengguna"],
-  ["Petugas & Disposisi", ClipboardCheck, "/admin/petugas"],
-  ["Laporan & Rekap Cetak", FileBarChart, "/admin/laporan"],
 ];
 
 const masterDataMenu = [
-  ["Kategori Laporan", FolderTree, "/admin/kategori"],
-  ["Wilayah Desa", MapPin, "/admin/wilayah"],
-  ["Jabatan", Users, "/admin/jabatan"],
-  ["Unit / Bidang", FolderTree, "/admin/unit-bidang"],
-  ["Prioritas Laporan", ClipboardCheck, "/admin/prioritas"],
-  ["Status Laporan", CheckCircle2, "/admin/status-laporan"],
+  ["Manajemen Pengguna", UserGroup, "/admin/pengguna"],
+  ["Manajemen Petugas", UserRoundCog, "/admin/wilayah"],
+  ["Manajemen Kategori", Folder, "/admin/jabatan"],
+  ["Manajemen Wilayah", Map, "/admin/unit-bidang"],
+  ["Manajemen Jabatan", Building, "/admin/prioritas"],
 ];
 
-export default function AdminSidebar({ open, setOpen }) {
+export default function AdminSidebar({ open, setOpen, active: activeMenu }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [masterDataOpen, setMasterDataOpen] = useState(
@@ -67,7 +64,7 @@ export default function AdminSidebar({ open, setOpen }) {
           <Building2 size={20} />
         </span>
         <div>
-          <b>SuaraDesa</b>
+          <b>Pavo</b>
           <small>Portal Desa Sukamaju</small>
         </div>
         <button onClick={() => setOpen(false)} aria-label="Tutup menu">
@@ -79,9 +76,10 @@ export default function AdminSidebar({ open, setOpen }) {
 
       <nav>
         {menu.map(([label, MenuIcon, path], index) => {
-          const isActive =
-            location.pathname === path ||
-            (path !== "/admin" && location.pathname.startsWith(path + "/"));
+          const isActive = activeMenu
+            ? activeMenu === label
+            : location.pathname === path ||
+              (path !== "/admin" && location.pathname.startsWith(path + "/"));
 
           return (
             <button
@@ -91,27 +89,42 @@ export default function AdminSidebar({ open, setOpen }) {
             >
               <MenuIcon size={15} />
               <span>{label}</span>
-              {index === 1 && <em>14</em>}
             </button>
           );
         })}
 
         <div className="admin-config-label">KONFIGURASI SISTEM</div>
-        <div className={`admin-master-data ${masterDataMenu.some(([, , path]) => location.pathname === path || location.pathname.startsWith(`${path}/`)) ? "active" : ""}`}>
+        <div
+          className={`admin-master-data ${masterDataMenu.some(([, , path]) => location.pathname === path || location.pathname.startsWith(`${path}/`)) ? "active" : ""}`}
+        >
           <button
             type="button"
             className="admin-master-toggle"
             onClick={() => setMasterDataOpen((value) => !value)}
           >
-            <FolderTree size={15} />
+            <FolderOpen size={15} />
             <span>Master Data</span>
-            <ChevronDown className={masterDataOpen ? "rotated" : ""} size={14} />
+            <ChevronDown
+              className={masterDataOpen ? "rotated" : ""}
+              size={14}
+            />
           </button>
           {masterDataOpen && (
             <div className="admin-master-submenu">
               {masterDataMenu.map(([label, MenuIcon, path]) => {
-                const isActive = location.pathname === path || location.pathname.startsWith(path + "/");
-                return <button key={path} className={isActive ? "active" : ""} onClick={() => handleNavigate(path)}><MenuIcon size={13} /><span>{label}</span></button>;
+                const isActive =
+                  location.pathname === path ||
+                  location.pathname.startsWith(path + "/");
+                return (
+                  <button
+                    key={path}
+                    className={isActive ? "active" : ""}
+                    onClick={() => handleNavigate(path)}
+                  >
+                    <MenuIcon size={13} />
+                    <span>{label}</span>
+                  </button>
+                );
               })}
             </div>
           )}

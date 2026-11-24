@@ -1,0 +1,204 @@
+.report-status-page {
+  background: #f7f9fc;
+}
+.report-status-main {
+  margin: 0 auto;
+  padding: 28px;
+}
+.report-status-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #718198;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.report-status-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.report-status-card {
+  border: 1px solid #e7edf3;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 3px 16px rgba(46, 67, 94, 0.05);
+  padding: 20px;
+}
+.report-status-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #1d8066;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+}
+.report-status-summary h1 {
+  color: #25364e;
+  font: 700 18px "Plus Jakarta Sans";
+  line-height: 1.35;
+  margin: 13px 0 10px;
+}
+.report-status-current {
+  display: inline-flex;
+  padding: 6px 9px;
+  border-radius: 20px;
+  color: #bd7020;
+  background: #fff0d9;
+  font-size: 9px;
+  font-weight: 700;
+}
+.report-status-current.selesai {
+  color: #19775d;
+  background: #e3f6ee;
+}
+.report-status-current.ditolak {
+  color: #bd4d56;
+  background: #fde9eb;
+}
+.report-status-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid #edf1f5;
+  border-bottom: 1px solid #edf1f5;
+  margin: 19px 0;
+  padding: 14px 0;
+  color: #748399;
+  font-size: 10px;
+}
+.report-status-info span {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+.report-status-info svg {
+  color: #4c9b84;
+  flex: 0 0 auto;
+}
+.report-status-description {
+  color: #66758b;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.report-status-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 15px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #edf1f5;
+}
+.report-status-card-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #217a63;
+}
+.report-status-card-heading h2 {
+  margin: 0;
+  color: #33465e;
+  font: 700 13px "Plus Jakarta Sans";
+}
+.report-status-card-heading small {
+  color: #8b98aa;
+  font-size: 9px;
+  text-align: right;
+}
+.report-status-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #52647b;
+  font-size: 10px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+.report-status-field select,
+.report-status-field textarea {
+  width: 100%;
+  border: 1px solid #dfe6ee;
+  border-radius: 7px;
+  padding: 10px;
+  color: #40536b;
+  background: #f9fbfd;
+  font: 500 10px "DM Sans";
+}
+.report-status-field select {
+  height: 38px;
+}
+.report-status-field textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+.report-status-field .required {
+  color: #c55760;
+  font-size: 8px;
+  font-weight: 500;
+}
+.report-status-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+.report-status-actions a,
+.report-status-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 7px;
+  padding: 0 13px;
+  font: 700 10px "DM Sans";
+  cursor: pointer;
+  text-decoration: none;
+}
+.report-status-cancel {
+  color: #6c7b8e;
+  background: #f0f3f6;
+}
+.report-status-actions button {
+  color: #fff;
+  background: #247a63;
+}
+.report-status-actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.report-status-error {
+  margin: -3px 0 12px;
+  color: #c6535b;
+  font-size: 9px;
+}
+.report-status-feedback {
+  max-width: 560px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #fff;
+  color: #65748b;
+  font-size: 11px;
+}
+.report-status-feedback.error {
+  color: #bd4d56;
+  background: #fff0f1;
+}
+@media (max-width: 800px) {
+  .report-status-main {
+    padding: 20px 14px;
+  }
+  .report-status-layout {
+    grid-template-columns: 1fr;
+  }
+  .report-status-card-heading {
+    flex-direction: column;
+  }
+  .report-status-card-heading small {
+    text-align: left;
+  }
+}

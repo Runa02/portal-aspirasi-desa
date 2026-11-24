@@ -63,14 +63,11 @@ export default function LoginPage() {
 
   return (
     <main className="login-page">
-      <section className="login-intro" aria-label="Informasi SuaraDesa">
-        <div className="login-status">
-          <span /> Terhubung dengan Data Warga Desa
-        </div>
+      <section className="login-intro" aria-label="Pavo Portal Aspirasi Warga">
         <h1>
           Selamat Datang di Portal
           <br />
-          <em>SuaraDesa</em>
+          <em>Pavo</em>
         </h1>
         <p>
           Sampaikan aspirasi warga, pantau perkembangan pembangunan, dan akses

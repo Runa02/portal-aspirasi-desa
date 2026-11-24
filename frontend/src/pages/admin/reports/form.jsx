@@ -8,9 +8,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import AdminSidebar from "../components/AdminSidebar.jsx";
-import AdminTopbar from "../components/AdminTopbar.jsx";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import "./style/form.css";
 
 const API_URL =
@@ -26,8 +24,12 @@ const initialForm = {
 
 export default function ReportForm() {
   const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [active, setActive] = useState("Pengaduan Masalah");
+  const [searchParams] = useSearchParams();
+  const reportType = searchParams.get("report_type") === "aspirasi"
+    ? "aspirasi"
+    : "pengaduan";
+  const isAspiration = reportType === "aspirasi";
+  const reportLabel = isAspiration ? "Aspirasi" : "Pengaduan";
   const [form, setForm] = useState(initialForm);
   const [categories, setCategories] = useState([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
@@ -157,7 +159,7 @@ export default function ReportForm() {
         body: JSON.stringify({
           ...form,
           user_id: Number(currentUser.id),
-          report_type: "pengaduan",
+          report_type: reportType,
           category_id: Number(form.category_id),
           title: form.title.trim(),
           description: form.description.trim(),
@@ -167,10 +169,13 @@ export default function ReportForm() {
       });
       const result = await response.json();
       if (!response.ok)
-        throw new Error(result.message ?? "Gagal menyimpan pengaduan");
+        throw new Error(result.message ?? `Gagal menyimpan ${reportLabel.toLowerCase()}`);
 
-      setMessage({ type: "success", text: "Pengaduan berhasil dibuat." });
-      window.setTimeout(() => navigate("/admin/reports"), 700);
+      setMessage({ type: "success", text: `${reportLabel} berhasil dibuat.` });
+      window.setTimeout(
+        () => navigate(isAspiration ? "/admin/aspirasi" : "/admin/reports"),
+        700,
+      );
     } catch (error) {
       setMessage({ type: "error", text: error.message });
     } finally {
@@ -179,25 +184,19 @@ export default function ReportForm() {
   };
 
   return (
-    <div className="admin-page reports-page report-queue-page">
-      <AdminSidebar
-        active={active}
-        setActive={setActive}
-        open={sidebarOpen}
-        setOpen={setSidebarOpen}
-      />
-      <div className="admin-content">
-        <AdminTopbar setOpen={setSidebarOpen} />
-        <main className="admin-main admin-report-form-main">
+    <main className="admin-main admin-report-form-main report-queue-page">
           <div className="admin-report-form-heading">
             <div>
-              <Link to="/admin/reports" className="form-back-link">
-                <ArrowLeft size={14} /> Kembali ke Pengaduan
+              <Link
+                to={isAspiration ? "/admin/aspirasi" : "/admin/reports"}
+                className="form-back-link"
+              >
+                <ArrowLeft size={14} /> Kembali ke {reportLabel}
               </Link>
-              <h1>Buat Pengaduan Baru</h1>
+              <h1>Buat {reportLabel} Baru</h1>
               <p>
                 Input laporan warga dengan field yang sesuai struktur database
-                pengaduan.
+                {isAspiration ? " aspirasi." : " pengaduan."}
               </p>
             </div>
           </div>
@@ -258,7 +257,7 @@ export default function ReportForm() {
             <div className="admin-form-section-title">
               <span>02</span>
               <div>
-                <h2>Detail Pengaduan</h2>
+                <h2>Detail {reportLabel}</h2>
                 <p>
                   Jelaskan laporan secara jelas agar mudah diverifikasi petugas.
                 </p>
@@ -344,7 +343,10 @@ export default function ReportForm() {
             </div>
 
             <div className="admin-form-actions">
-              <Link to="/admin/reports" className="admin-form-cancel">
+              <Link
+                to={isAspiration ? "/admin/aspirasi" : "/admin/reports"}
+                className="admin-form-cancel"
+              >
                 Batal
               </Link>
               <button
@@ -358,14 +360,12 @@ export default function ReportForm() {
                   </>
                 ) : (
                   <>
-                    <Send size={15} /> Simpan Pengaduan
+                    <Send size={15} /> Simpan {reportLabel}
                   </>
                 )}
               </button>
             </div>
           </form>
-        </main>
-      </div>
-    </div>
+    </main>
   );
 }

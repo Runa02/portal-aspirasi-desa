@@ -1,15 +1,24 @@
-import { Check, ChevronLeft, ChevronRight, Eye, Play, X } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Play,
+  Settings,
+  X,
+} from "lucide-react";
+import { Link } from "react-router-dom";
 
 function StatusBadge({ tone, children }) {
   return <span className={`report-status-badge ${tone}`}>{children}</span>;
 }
 
-function ReportRow({ report, selected, onToggle }) {
+function ReportRow({ report, selected, onToggle, onAction }) {
   const actionIcon =
     report.statusTone === "done" ? (
       <Eye size={14} />
     ) : report.statusTone === "waiting" ? (
-      <Check size={14} />
+      <Settings size={14} />
     ) : report.statusTone === "rejected" ? (
       <X size={14} />
     ) : (
@@ -62,26 +71,31 @@ function ReportRow({ report, selected, onToggle }) {
       </td>
 
       <td>
-          <StatusBadge tone={report.statusTone}>{report.statusLabel ?? report.status}</StatusBadge>
+        <StatusBadge tone={report.statusTone}>
+          {report.statusLabel ?? report.status}
+        </StatusBadge>
       </td>
 
       <td>
         <div className="report-row-actions">
-          <button
-            type="button"
+          <Link
+            to={`/admin/reports/detail/${encodeURIComponent(report.id)}${report.report_type === "aspirasi" ? "?report_type=aspirasi" : ""}`}
             aria-label={`Lihat ${report.id}`}
             className="icon-action"
           >
             <Eye size={14} />
-          </button>
+          </Link>
 
-          <button
-            type="button"
-            aria-label={`${report.action} ${report.id}`}
-            className={`icon-action filled ${report.statusTone}`}
-          >
-            {actionIcon}
-          </button>
+          {!['done', 'rejected'].includes(report.statusTone) && (
+            <button
+              type="button"
+              aria-label={`${report.action} ${report.id}`}
+              className={`icon-action filled ${report.statusTone}`}
+              onClick={() => onAction?.(report)}
+            >
+              {actionIcon}
+            </button>
+          )}
         </div>
       </td>
     </tr>
@@ -93,6 +107,7 @@ export default function ReportTable({
   selectedIds = [],
   onToggle = () => {},
   onToggleAll = () => {},
+  onAction = () => {},
   page = 1,
   totalPages = 1,
   totalItems = 0,
@@ -139,6 +154,7 @@ export default function ReportTable({
                   report={report}
                   selected={selectedIds.includes(report.id)}
                   onToggle={onToggle}
+                  onAction={onAction}
                 />
               ))
             ) : (
