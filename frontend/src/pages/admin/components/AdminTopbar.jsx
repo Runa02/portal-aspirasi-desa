@@ -1,14 +1,11 @@
-import {
-  Bell,
-  CircleUserRound,
-  FileBarChart,
-  Menu,
-  Search,
-} from "lucide-react";
+import { CircleUserRound, Menu } from "lucide-react";
 import { useEffect, useState } from "react";
+import { readSession } from "../../../session.js";
 
-export default function AdminTopbar({ setOpen }) {
+export default function AdminTopbar({ setOpen, user }) {
   const [now, setNow] = useState(() => new Date());
+  const currentUser = user ?? readSession()?.user;
+  const isAdmin = !currentUser || currentUser.role === "admin";
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
@@ -31,27 +28,20 @@ export default function AdminTopbar({ setOpen }) {
 
   return (
     <header className="admin-topbar">
-      <button
-        className="admin-mobile-menu"
-        onClick={() => setOpen(true)}
-        aria-label="Buka sidebar"
-      >
+      <button className="admin-mobile-menu" onClick={() => setOpen(true)} aria-label="Buka sidebar">
         <Menu size={19} />
       </button>
       <span className="server-status">
         <i /> {date} • {time} WIB
       </span>
-      <button className="admin-bell" aria-label="Notifikasi">
-        <Bell size={17} />
-        <i>3</i>
-      </button>
       <div className="admin-user">
-        <div>
-          <b>Tri Handoko</b>
-          <small>Sekretaris Desa</small>
+        <span className="admin-avatar"><CircleUserRound size={19} /></span>
+        <div className="admin-user-copy">
+          <div className="admin-user-name-row">
+            <b>{currentUser?.name || currentUser?.admin || "Admin"}</b>
+          </div>
+          {isAdmin && <small>Sekretaris Desa</small>}
         </div>
-        <span>Super Admin</span>
-        <CircleUserRound size={22} />
       </div>
     </header>
   );

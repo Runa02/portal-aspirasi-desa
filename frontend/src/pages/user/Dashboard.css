@@ -1,0 +1,398 @@
+.user-dashboard-main {
+    color: #20384e;
+}
+.user-dashboard-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+.user-dashboard-heading small,
+.user-profile-card small {
+    color: #4a917b;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+.user-dashboard-heading h1 {
+    margin: 7px 0 6px;
+    font:
+        800 clamp(25px, 3vw, 34px)/1.15 "Plus Jakarta Sans",
+        sans-serif;
+}
+.user-dashboard-heading p,
+.user-profile-card p {
+    margin: 0;
+    color: #7e8d9d;
+    font-size: 13px;
+}
+.user-primary-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 16px;
+    border-radius: 8px;
+    background: #347762;
+    color: #fff;
+    font:
+        700 11px "DM Sans",
+        sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.user-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+.user-stat-grid article {
+    position: relative;
+    display: flex;
+    min-height: 112px;
+    flex-direction: column;
+    gap: 5px;
+    padding: 18px;
+    border: 1px solid #e2e9ee;
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 3px 12px #19364a08;
+}
+.user-stat-grid svg {
+    position: absolute;
+    top: 17px;
+    right: 18px;
+    color: #4d967d;
+}
+.user-stat-grid small {
+    color: #8290a0;
+    font-size: 11px;
+}
+.user-stat-grid b {
+    color: #263d54;
+    font:
+        800 29px "Plus Jakarta Sans",
+        sans-serif;
+}
+.user-stat-grid span {
+    color: #9aa6b1;
+    font-size: 10px;
+}
+.user-reports-panel {
+    padding: 21px;
+    border: 1px solid #e2e9ee;
+    border-radius: 11px;
+    background: #fff;
+}
+.user-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 14px;
+}
+.user-panel-heading h2 {
+    margin: 0 0 4px;
+    font:
+        750 18px "Plus Jakarta Sans",
+        sans-serif;
+}
+.user-panel-heading p {
+    margin: 0;
+    color: #8592a1;
+    font-size: 11px;
+}
+.user-panel-heading a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #347762;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.user-reports-table-scroll {
+    overflow-x: auto;
+    border: 1px solid #e2e9ee;
+    border-radius: 8px;
+}
+.user-reports-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    color: #425771;
+    font-size: 12px;
+}
+.user-reports-table th,
+.user-reports-table td {
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+.user-reports-table thead {
+    background: #f6f9fb;
+    color: #40566b;
+    white-space: nowrap;
+}
+.user-reports-table tbody tr {
+    border-top: 1px solid #e9eef2;
+}
+.user-reports-table tbody tr:hover,
+.user-reports-table tbody tr:focus-within {
+    background: #f7fbf9;
+}
+.user-reports-table tbody th {
+    color: #263d54;
+    font-weight: 700;
+}
+.user-reports-ticket {
+    color: #347762;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.user-reports-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+}
+.user-reports-edit-link:hover,
+.user-reports-detail-link:hover {
+    filter: brightness(0.92);
+}
+.user-reports-edit-link:focus-visible {
+    outline: 2px solid #884600;
+    outline-offset: 2px;
+}
+.user-reports-detail-link:focus-visible {
+    outline: 2px solid #245447;
+    outline-offset: 2px;
+}
+.user-report-list {
+    display: grid;
+    gap: 9px;
+}
+.user-report-list article {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto 24px;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #edf1f3;
+    border-radius: 8px;
+}
+.user-report-icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 8px;
+    background: #e9f5f0;
+    color: #4c927b;
+}
+.user-report-copy {
+    min-width: 0;
+}
+.user-report-copy small {
+    color: #60917e;
+    font-size: 9px;
+    font-weight: 700;
+}
+.user-report-copy h3 {
+    overflow: hidden;
+    margin: 4px 0;
+    color: #354c61;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.user-report-copy p {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    color: #8996a4;
+    font-size: 10px;
+}
+.user-report-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 8px;
+    border-radius: 999px;
+    background: #fff3d9;
+    color: #a06d18;
+    font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.user-report-status i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+}
+.user-report-status.selesai {
+    background: #e4f7ef;
+    color: #34866e;
+}
+.user-report-status.ditolak {
+    background: #fdebed;
+    color: #b6535d;
+}
+.user-report-list article > a {
+    color: #347762;
+}
+.user-dashboard-message {
+    padding: 18px;
+    color: #7d8b9a;
+    text-align: center;
+    font-size: 12px;
+}
+.user-dashboard-message.error {
+    color: #b6535d;
+}
+.user-empty-state {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 7px;
+    padding: 35px;
+    color: #7d8b9a;
+    text-align: center;
+}
+.user-empty-state svg {
+    color: #4b927a;
+}
+.user-empty-state b {
+    color: #3e5367;
+    font-size: 14px;
+}
+.user-empty-state span {
+    margin-bottom: 8px;
+    font-size: 11px;
+}
+.user-page-count {
+    color: #8491a0;
+    font-size: 11px;
+}
+.user-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 15px;
+    padding-top: 14px;
+    border-top: 1px solid #edf1f3;
+    color: #8491a0;
+    font-size: 10px;
+}
+.user-pagination > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.user-pagination button,
+.user-pagination b {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border: 1px solid #dfe7ec;
+    border-radius: 6px;
+    background: #fff;
+    color: #536b7c;
+}
+.user-pagination b {
+    border-color: #347762;
+    background: #347762;
+    color: #fff;
+}
+.user-pagination button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.user-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 25px;
+    border: 1px solid #e2e9ee;
+    border-radius: 12px;
+    background: #fff;
+}
+.user-profile-card h1 {
+    margin: 7px 0 5px;
+    font:
+        800 25px "Plus Jakarta Sans",
+        sans-serif;
+}
+.user-profile-avatar {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    place-items: center;
+    border: 4px solid #dcf1e8;
+    border-radius: 50%;
+    background: #eaf8f2;
+    color: #347762;
+}
+.user-profile-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 16px;
+}
+.user-profile-info > div {
+    display: flex;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid #e2e9ee;
+    border-radius: 10px;
+    background: #fff;
+    color: #347762;
+}
+.user-profile-info span {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #8290a0;
+    font-size: 11px;
+}
+.user-profile-info b {
+    color: #344c62;
+    font-size: 12px;
+}
+@media (max-width: 700px) {
+    .user-dashboard-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .user-stat-grid {
+        grid-template-columns: 1fr;
+    }
+    .user-report-list article {
+        grid-template-columns: 36px minmax(0, 1fr) 22px;
+    }
+    .user-report-icon {
+        width: 34px;
+        height: 34px;
+    }
+    .user-report-status {
+        grid-column: 2;
+        justify-self: start;
+    }
+    .user-panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .user-profile-info {
+        grid-template-columns: 1fr;
+    }
+    .user-profile-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

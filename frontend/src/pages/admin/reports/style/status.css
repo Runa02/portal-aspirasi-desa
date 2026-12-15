@@ -140,6 +140,39 @@
   font-size: 8px;
   font-weight: 500;
 }
+.report-status-evidence {
+  padding: 13px;
+  border: 1px solid #cfe7de;
+  border-radius: 8px;
+  background: #f3faf7;
+  font-size: 13px;
+}
+.report-status-evidence > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.report-status-evidence .required,
+.report-status-evidence small {
+  font-size: 12px;
+}
+.report-status-evidence > input {
+  max-width: 100%;
+  font: inherit;
+}
+.report-status-evidence > input::file-selector-button {
+  margin-right: 9px;
+  padding: 8px 10px;
+  border: 1px solid #bfdcd1;
+  border-radius: 6px;
+  background: #fff;
+  color: #247a63;
+  cursor: pointer;
+}
+.report-status-evidence small {
+  font-weight: 500;
+}
 .report-status-actions {
   display: flex;
   justify-content: flex-end;
@@ -174,7 +207,7 @@
 .report-status-error {
   margin: -3px 0 12px;
   color: #c6535b;
-  font-size: 9px;
+  font-size: 12px;
 }
 .report-status-feedback {
   max-width: 560px;

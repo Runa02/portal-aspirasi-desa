@@ -3,7 +3,7 @@
 }
 .verification-loading {
   color: #68798e;
-  font-size: 11px;
+  font-size: 14px;
 }
 .verification-loading.error {
   color: #bd4d56;
@@ -41,12 +41,12 @@
 .verification-validation-popup h3 {
   margin: 2px 0 5px;
   color: #33465e;
-  font: 700 13px "Plus Jakarta Sans";
+  font: 700 16px "Plus Jakarta Sans";
 }
 .verification-validation-popup p {
   margin: 0;
   color: #748399;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.55;
 }
 .verification-validation-popup button {
@@ -57,11 +57,10 @@
   padding: 8px 13px;
   color: #fff;
   background: #247a63;
-  font: 700 10px "DM Sans";
+  font: 700 13px "DM Sans";
   cursor: pointer;
 }
 .verification-main {
-  max-width: 1120px;
   margin: 0 auto;
   padding: 24px 28px 36px;
 }
@@ -73,7 +72,6 @@
 .problem-location,
 .verification-actions,
 .verification-system-note,
-.evidence-footnote,
 .verification-success {
   display: flex;
   align-items: center;
@@ -87,7 +85,7 @@
 }
 .verification-back-link {
   color: #718198;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -98,7 +96,7 @@
 }
 .verification-page-note {
   color: #9aa7b6;
-  font-size: 10px;
+  font-size: 13px;
   display: inline-flex;
   gap: 5px;
   align-items: center;
@@ -120,12 +118,13 @@
   margin-top: 3%;
 }
 .verification-title-row {
+  flex-wrap: wrap;
   gap: 10px;
 }
 .verification-title-row h1 {
   margin: 0;
   color: #1d2c43;
-  font: 700 17px "Plus Jakarta Sans";
+  font: 700 22px "Plus Jakarta Sans";
   letter-spacing: -0.4px;
 }
 .verification-status,
@@ -135,7 +134,7 @@
   gap: 4px;
   border-radius: 20px;
   padding: 5px 9px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -144,9 +143,10 @@
   background: #fff0dc;
 }
 .verification-meta {
+  flex-wrap: wrap;
   margin: 7px 0 0;
   color: #7e8b9e;
-  font-size: 9px;
+  font-size: 12px;
   gap: 5px;
 }
 .verification-meta i {
@@ -165,7 +165,7 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 9px;
+  font-size: 12px;
   text-align: right;
 }
 .verification-assignee b {
@@ -183,7 +183,7 @@
   place-items: center;
   background: #e0f1eb;
   color: #22715a;
-  font-size: 8px;
+  font-size: 11px;
   font-style: normal;
 }
 .verification-section-heading {
@@ -199,7 +199,7 @@
 }
 .verification-section-heading h2 {
   color: #536477;
-  font: 700 12px "Plus Jakarta Sans";
+  font: 700 16px "Plus Jakarta Sans";
   margin: 0;
 }
 .verification-chip.green {
@@ -229,23 +229,23 @@
 .problem-detail > span {
   color: #8490a4;
   text-transform: uppercase;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.2px;
 }
 .reporter-grid b {
   color: #4c5b70;
-  font-size: 10px;
+  font-size: 14px;
 }
 .reporter-grid small {
   color: #8995a9;
-  font-size: 8px;
+  font-size: 11px;
 }
 .reporter-contact-row {
   justify-content: space-between;
   margin-top: 12px;
   color: #69788b;
-  font-size: 9px;
+  font-size: 12px;
 }
 .reporter-contact-row span,
 .reporter-contact-row a {
@@ -271,7 +271,7 @@
 .problem-detail h3 {
   margin: 0 0 2px;
   color: #435267;
-  font-size: 12px;
+  font-size: 16px;
 }
 .problem-location {
   gap: 4px;
@@ -279,7 +279,7 @@
   border-radius: 6px;
   padding: 8px 9px;
   color: #8691a2;
-  font-size: 8px;
+  font-size: 13px;
   margin-bottom: 4px;
 }
 .problem-location svg {
@@ -290,12 +290,14 @@
   color: #5b6c80;
 }
 .problem-detail p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   margin: 0;
   padding: 10px;
   background: #f7f8fd;
   border-radius: 6px;
   color: #6d788a;
-  font-size: 9px;
+  font-size: 14px;
   line-height: 1.65;
 }
 .evidence-grid {
@@ -303,106 +305,51 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
-.verification-photo {
-  height: 145px;
-  position: relative;
+.verification-evidence-file {
+  min-width: 0;
+  margin: 0;
   overflow: hidden;
   border: 1px solid #dce2e7;
-  border-radius: 6px;
-  background: #bbc8bf;
+  border-radius: 8px;
+  background: #f4f7fa;
 }
-.photo-sky {
-  position: absolute;
-  inset: 0 0 43%;
-  background: linear-gradient(165deg, #b8d4d9, #e5e0bf 70%, #a6b687);
+.verification-evidence-file > a {
+  display: block;
 }
-.photo-road {
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  bottom: -20px;
-  height: 75px;
-  background: #827d6b;
-  transform: rotate(-5deg);
-  border-top: 9px solid #6f745f;
+.verification-evidence-file img {
+  display: block;
+  width: 100%;
+  height: clamp(190px, 28vw, 320px);
+  object-fit: contain;
 }
-.photo-house {
-  position: absolute;
-  right: 9%;
-  bottom: 46px;
-  width: 30%;
-  height: 28%;
-  background: #927d68;
-  border: 3px solid #675b4d;
-  box-shadow: -40px 17px 0 -4px #ad9272;
-}
-.photo-tree {
-  position: absolute;
-  left: 24%;
-  bottom: 45px;
-  width: 12px;
-  height: 73px;
-  background: #5f493a;
-  transform: rotate(26deg);
-  box-shadow:
-    15px -34px 0 -3px #56734c,
-    -14px -42px 0 -2px #668150,
-    29px -22px 0 -1px #4d7049;
-}
-.photo-cable {
-  position: absolute;
-  left: -4%;
-  width: 110%;
-  height: 2px;
-  background: #182d31;
-  transform-origin: left center;
-}
-.cable-one {
-  top: 58%;
-  transform: rotate(11deg);
-}
-.cable-two {
-  top: 70%;
-  transform: rotate(-9deg);
-}
-.verification-photo-detail .photo-tree {
-  left: 50%;
-  bottom: 52px;
-  transform: rotate(-45deg) scale(1.3);
-}
-.verification-photo-detail .photo-house {
-  right: 52%;
-  bottom: 54px;
-  width: 23%;
-}
-.verification-photo-detail .photo-cable {
-  top: 67%;
-}
-.photo-caption {
-  position: absolute;
-  inset: auto 0 0;
+.verification-evidence-file figcaption {
   display: flex;
   justify-content: space-between;
-  gap: 5px;
-  padding: 6px 8px;
-  background: rgba(255, 255, 255, 0.9);
-  color: #657286;
-  font-size: 8px;
-}
-.photo-caption b {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  border-top: 1px solid #dce2e7;
+  background: #fff;
   color: #536274;
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
-.evidence-footnote {
-  gap: 5px;
-  color: #7c8c9e;
-  font-size: 8px;
-  margin-top: 8px;
+.verification-evidence-file figcaption a {
+  color: #22715a;
+  text-decoration: underline;
 }
-.evidence-footnote svg {
-  color: #4f9c83;
-}
-.evidence-footnote span {
-  color: #cbd2d9;
+.verification-evidence-placeholder {
+  display: flex;
+  min-height: 80px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f4f7fa;
+  color: #53657c;
+  font-size: 14px;
 }
 .verification-action-card {
   padding: 12px 14px 14px;
@@ -414,7 +361,7 @@
   border-radius: 6px;
   background: #edf3ff;
   color: #74869e;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.4;
 }
 .verification-system-note svg {
@@ -441,11 +388,11 @@
   align-items: center;
   gap: 6px;
   color: #267c65;
-  font-size: 10px;
+  font-size: 13px;
 }
 .verification-assignment-heading span {
   color: #8a98aa;
-  font-size: 8px;
+  font-size: 11px;
 }
 .verification-assignment-form label {
   display: flex;
@@ -453,7 +400,7 @@
   gap: 6px;
   margin-top: 9px;
   color: #53657c;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
 }
 .verification-assignment-form select,
@@ -464,9 +411,9 @@
   padding: 8px 9px;
   color: #53657c;
   background: #fbfcfe;
-  font: 500 9px "DM Sans";
+  font: 500 12px "DM Sans";
 }
-.verification-assignment-form select { height: 34px; }
+.verification-assignment-form select { min-height: 40px; }
 .verification-assignment-form textarea { resize: vertical; line-height: 1.5; }
 .verification-actions {
   gap: 8px;
@@ -480,7 +427,7 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  font: 700 9px "DM Sans";
+  font: 700 12px "DM Sans";
   cursor: pointer;
 }
 .verification-primary {
@@ -504,7 +451,7 @@
   background: #e6f7ef;
   border-radius: 6px;
   padding: 10px;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   margin-top: 11px;
 }
@@ -525,7 +472,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  font: 700 10px "DM Sans";
+  font: 700 13px "DM Sans";
   cursor: pointer;
   text-decoration: none;
 }

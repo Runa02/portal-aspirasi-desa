@@ -18,6 +18,16 @@
   max-width: 520px;
 }
 
+.login-logo {
+  display: block;
+  width: 176px;
+  height: 112px;
+  margin-bottom: 24px;
+  object-fit: cover;
+  object-position: center 30%;
+  border-radius: 18px;
+}
+
 .login-status {
   display: inline-flex;
   align-items: center;

@@ -1,0 +1,58 @@
+.pavo-assistant { position: fixed; right: 22px; bottom: 22px; z-index: 120; font-family: "DM Sans", sans-serif; color: #14213d; }
+.pavo-fab { width: 54px; height: 54px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #327c68; color: #fff; box-shadow: 0 10px 24px rgba(24, 74, 61, .26); cursor: pointer; transition: transform .2s, background .2s; }
+.pavo-fab:hover { transform: translateY(-2px); background: #276b59; }
+.pavo-help-label { position: absolute; right: 64px; bottom: 9px; width: max-content; max-width: 220px; padding: 10px 13px; border: 1px solid #e0e6e4; border-radius: 11px; background: #fff; color: #327c68; font-size: 12px; box-shadow: 0 6px 18px rgba(31, 55, 67, .08); }
+.pavo-chat-panel { position: absolute; right: 0; bottom: 68px; width: min(390px, calc(100vw - 28px)); height: min(580px, calc(100dvh - 112px)); min-height: 340px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #dce5e1; border-radius: 16px; background: #f2f7f5; box-shadow: 0 18px 50px rgba(24, 46, 60, .22); animation: pavo-pop .18s ease-out; }
+.pavo-chat-header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #327c68; color: #fff; }
+.pavo-chat-header .pavo-bot-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #327c68; }
+.pavo-chat-header div { display: flex; flex-direction: column; flex: 1; }
+.pavo-chat-header b { font-size: 14px; }
+.pavo-chat-header small { margin-top: 2px; color: #d5efe7; font-size: 10px; }
+.pavo-chat-header button { display: grid; place-items: center; padding: 4px; border: 0; background: transparent; color: #fff; cursor: pointer; }
+.pavo-chat-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 10px; overscroll-behavior: contain; }
+.pavo-message { width: fit-content; max-width: 92%; margin: 0 0 11px; padding: 11px 13px; border: 1px solid #dce4e1; border-radius: 13px; background: #fff; font-size: 13px; line-height: 1.5; }
+.pavo-message.mine { margin-left: auto; border-color: #327c68; background: #327c68; color: #fff; }
+.pavo-message a, .pavo-inline-link { display: inline-flex; align-items: center; gap: 4px; color: #23715c; font-weight: 700; text-decoration: none; }
+.pavo-message.mine a { color: #fff; }
+.pavo-report-results { display: grid; gap: 8px; margin-top: 10px; }
+.pavo-report-result { display: grid; gap: 4px; padding: 10px; border: 1px solid #dde7e2; border-radius: 10px; background: #fbfdfc; }
+.pavo-report-result small { color: #718394; font-size: 10px; }
+.pavo-report-result b { font-size: 12px; }
+.pavo-report-result a { font-size: 11px; }
+.pavo-draft-summary { display: grid; gap: 7px; margin-top: 10px; padding: 10px; border: 1px solid #dce8e2; border-radius: 10px; background: #f8fcfa; }
+.pavo-draft-summary div { display: grid; gap: 2px; }
+.pavo-draft-summary small { color: #718394; font-size: 10px; }
+.pavo-draft-summary b { overflow-wrap: anywhere; color: #26465b; font-size: 11px; font-weight: 600; }
+.pavo-numbered-options { display: grid; gap: 4px; margin-top: 8px; color: #4b6375; font-size: 12px; }
+.pavo-numbered-options b { color: #327c68; }
+.pavo-confirm-actions { display: grid; gap: 6px; margin-top: 10px; }
+.pavo-confirm-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 32px; padding: 7px 10px; border: 1px solid #cfe0d9; border-radius: 8px; background: #fff; color: #327c68; font: 700 11px "DM Sans"; cursor: pointer; }
+.pavo-confirm-actions button.primary { border-color: #327c68; background: #327c68; color: #fff; }
+.pavo-status { display: inline-flex; align-items: center; gap: 4px; width: fit-content; padding: 4px 7px; border-radius: 99px; background: #fff1d4; color: #a86c06; font-size: 10px; font-weight: 700; }
+.pavo-status.selesai { background: #e1f5ed; color: #287961; }
+.pavo-status.ditolak { background: #fde7e7; color: #b64d55; }
+.pavo-quick-replies { display: flex; flex-wrap: wrap; gap: 6px; max-height: 78px; overflow-y: auto; padding: 0 10px 9px; }
+.pavo-quick-replies button { padding: 7px 9px; border: 1px solid #b9d8cd; border-radius: 99px; background: #fff; color: #327c68; font: 600 10px "DM Sans"; cursor: pointer; }
+.pavo-chat-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #dde7e3; background: #fff; }
+.pavo-chat-input input { min-width: 0; flex: 1; padding: 10px 12px; border: 1px solid #dbe3e2; border-radius: 99px; outline-color: #327c68; font: 12px "DM Sans"; }
+.pavo-chat-input button { display: grid; place-items: center; width: 38px; border: 0; border-radius: 50%; background: #327c68; color: #fff; cursor: pointer; }
+.pavo-chat-input button:disabled { opacity: .45; cursor: default; }
+.pavo-loading { color: #758596; font-style: italic; }
+@keyframes pavo-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 768px) {
+  .pavo-assistant { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+  .pavo-help-label { right: 62px; max-width: 190px; font-size: 11px; }
+  .pavo-chat-panel { right: 0; bottom: 64px; width: min(430px, calc(100vw - 24px)); height: min(620px, calc(100dvh - 88px)); border-radius: 15px; }
+  .pavo-chat-header { padding: 11px 12px; }
+  .pavo-message { max-width: 94%; font-size: 12px; }
+  .pavo-quick-replies { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-bottom: 9px; scrollbar-width: none; }
+  .pavo-quick-replies::-webkit-scrollbar { display: none; }
+  .pavo-quick-replies button { flex: 0 0 auto; min-height: 34px; }
+  .pavo-chat-input { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 430px) {
+  .pavo-assistant { right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); }
+  .pavo-chat-panel { right: -2px; width: calc(100vw - 20px); height: min(610px, calc(100dvh - 78px)); }
+  .pavo-fab { width: 52px; height: 52px; }
+  .pavo-help-label { right: 58px; max-width: 170px; }
+}

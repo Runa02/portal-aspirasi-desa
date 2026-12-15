@@ -1,8 +1,10 @@
 import { ArrowLeft, CheckCircle2, Save } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import AdminSidebar from "../components/AdminSidebar.jsx";
 import AdminTopbar from "../components/AdminTopbar.jsx";
+import { useToast } from "../../../components/Toast.jsx";
+import { readSession } from "../../../session.js";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000/api";
@@ -20,12 +22,17 @@ const initialForm = {
 
 export default function UserForm() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { id } = useParams();
+  const editing = Boolean(id);
+  const officerForm = location.pathname.startsWith("/admin/petugas");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [form, setForm] = useState(initialForm);
   const [wilayahs, setWilayahs] = useState([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
+  const { showToast } = useToast();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -47,6 +54,22 @@ export default function UserForm() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    if (!editing) return undefined;
+    const controller = new AbortController();
+    fetch(`${API_BASE_URL}/users/${id}`, { signal: controller.signal })
+      .then(async (response) => {
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.message || "Gagal memuat data warga.");
+        return body;
+      })
+      .then((body) => setForm({ ...initialForm, ...body.data, password: "" }))
+      .catch((error) => {
+        if (error.name !== "AbortError") setMessage({ type: "error", text: error.message });
+      });
+    return () => controller.abort();
+  }, [editing, id]);
+
   const updateField = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({
@@ -61,18 +84,27 @@ export default function UserForm() {
     setSubmitting(true);
     setMessage({ type: "", text: "" });
     try {
-      const response = await fetch(`${API_BASE_URL}/users`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+      const session = editing ? readSession() : null;
+      if (editing && !session) throw new Error("Sesi admin tidak ditemukan. Silakan masuk kembali.");
+      const payload = { ...form, role: officerForm ? "petugas" : "warga" };
+      if (!payload.password) delete payload.password;
+      const response = await fetch(editing ? `${API_BASE_URL}/users/${id}` : `${API_BASE_URL}/users`, {
+        method: editing ? "PUT" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
+        },
+        body: JSON.stringify(payload),
       });
       const body = await response.json();
       if (!response.ok)
         throw new Error(body.message || "Gagal menambahkan warga.");
-      setMessage({ type: "success", text: "Warga berhasil ditambahkan." });
-      window.setTimeout(() => navigate("/admin/pengguna"), 700);
+      setMessage({ type: "success", text: editing ? "Data warga berhasil diperbarui." : "Warga berhasil ditambahkan." });
+      showToast(editing ? "Data berhasil diperbarui." : officerForm ? "Petugas berhasil ditambahkan." : "Pengguna berhasil ditambahkan.");
+      window.setTimeout(() => navigate(officerForm ? "/admin/petugas" : "/admin/pengguna"), 700);
     } catch (error) {
       setMessage({ type: "error", text: error.message });
+      showToast(error.message, "error");
     } finally {
       setSubmitting(false);
     }
@@ -86,8 +118,8 @@ export default function UserForm() {
         <main className="admin-main admin-report-form-main">
           <div className="admin-report-form-heading">
             <div>
-              <h1>Tambah Pengguna</h1>
-              <p>Tambahkan akun warga baru secara manual ke dalam database.</p>
+              <h1>{editing ? "Edit Pengguna" : officerForm ? "Tambah Petugas" : "Tambah Pengguna"}</h1>
+              <p>{editing ? "Perbarui data akun, kontak, dan wilayah warga." : officerForm ? "Tambahkan akun petugas baru ke dalam sistem pelayanan desa." : "Tambahkan akun warga baru secara manual ke dalam database."}</p>
             </div>
           </div>
           <form className="admin-report-form-card" onSubmit={submit}>
@@ -131,16 +163,16 @@ export default function UserForm() {
               </label>
               <label className="admin-form-field">
                 <span>
-                  Password Awal <b>*</b>
+                  Password {editing ? "Baru" : "Awal"} {!editing && <b>*</b>}
                 </span>
                 <input
                   type="password"
                   name="password"
                   value={form.password}
                   onChange={updateField}
-                  required
-                  minLength={6}
-                  placeholder="Minimal 6 karakter"
+                  required={!editing}
+                  minLength={editing && form.password ? 6 : undefined}
+                  placeholder={editing ? "Kosongkan jika tidak diubah" : "Minimal 6 karakter"}
                 />
               </label>
               <label className="admin-form-field">
@@ -233,7 +265,7 @@ export default function UserForm() {
               </label>
             </div>
             <div className="admin-form-actions">
-              <Link to="/admin/pengguna" className="admin-form-cancel">
+              <Link to={officerForm ? "/admin/petugas" : "/admin/pengguna"} className="admin-form-cancel">
                 Batal
               </Link>
               <button
@@ -245,7 +277,7 @@ export default function UserForm() {
                   "Menyimpan..."
                 ) : (
                   <>
-                    <Save size={14} /> Simpan Pengguna
+                    <Save size={14} /> {editing ? "Simpan Perubahan" : "Simpan Pengguna"}
                   </>
                 )}
               </button>

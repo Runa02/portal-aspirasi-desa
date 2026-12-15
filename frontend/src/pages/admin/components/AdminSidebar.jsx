@@ -1,8 +1,6 @@
 import {
   AlertCircle,
-  Building2,
-  ClipboardCheck,
-  ChevronDown,
+  House,
   LayoutDashboard,
   LogOut,
   MessageSquare,
@@ -10,13 +8,11 @@ import {
   X,
   UserGroup,
   UserRoundCog,
+  UserRound,
   Folder,
   Map,
-  Building,
-  FolderOpen,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useState } from "react";
 
 const menu = [
   ["Ringkasan", LayoutDashboard, "/admin/dashboard"],
@@ -24,25 +20,25 @@ const menu = [
   ["Aspirasi & Usulan Warga", MessageSquare, "/admin/aspirasi"],
 ];
 
-const masterDataMenu = [
+const configurationMenu = [
   ["Manajemen Pengguna", UserGroup, "/admin/pengguna"],
-  ["Manajemen Petugas", UserRoundCog, "/admin/wilayah"],
-  ["Manajemen Kategori", Folder, "/admin/jabatan"],
-  ["Manajemen Wilayah", Map, "/admin/unit-bidang"],
-  ["Manajemen Jabatan", Building, "/admin/prioritas"],
+  ["Manajemen Petugas", UserRoundCog, "/admin/petugas"],
+  ["Manajemen Kategori", Folder, "/admin/kategori"],
+  ["Manajemen Wilayah", Map, "/admin/wilayah"],
 ];
 
-export default function AdminSidebar({ open, setOpen, active: activeMenu }) {
+const residentMenu = [
+  ["Beranda", LayoutDashboard, "/warga"],
+  ["Laporan Pengaduan", AlertCircle, "/warga/pengaduan"],
+  ["Usulan Aspirasi", MessageSquare, "/warga/aspirasi"],
+  ["Profil", UserRound, "/warga/profil"],
+];
+
+export default function AdminSidebar({ open, setOpen, active: activeMenu, role = "admin" }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [masterDataOpen, setMasterDataOpen] = useState(
-    location.pathname.startsWith("/admin/kategori") ||
-      location.pathname.startsWith("/admin/wilayah") ||
-      location.pathname.startsWith("/admin/jabatan") ||
-      location.pathname.startsWith("/admin/unit-bidang") ||
-      location.pathname.startsWith("/admin/prioritas") ||
-      location.pathname.startsWith("/admin/status-laporan"),
-  );
+  const isAdmin = role === "admin";
+  const pathname = location.pathname.toLowerCase().replace(/\/+$/, "");
 
   const handleNavigate = (path) => {
     navigate(path);
@@ -60,12 +56,10 @@ export default function AdminSidebar({ open, setOpen, active: activeMenu }) {
   return (
     <aside className={`admin-sidebar ${open ? "open" : ""}`}>
       <div className="admin-brand">
-        <span>
-          <Building2 size={20} />
-        </span>
+        <img className="admin-brand-logo" src="/logo/logo-pavo.png" alt="Pavo" />
         <div>
           <b>Pavo</b>
-          <small>Portal Desa Sukamaju</small>
+          <small>Portal Aspirasi Desa</small>
         </div>
         <button onClick={() => setOpen(false)} aria-label="Tutup menu">
           <X size={18} />
@@ -75,66 +69,40 @@ export default function AdminSidebar({ open, setOpen, active: activeMenu }) {
       <div className="admin-menu-label">MENU UTAMA</div>
 
       <nav>
-        {menu.map(([label, MenuIcon, path], index) => {
+        {(isAdmin ? menu : residentMenu).map(([label, MenuIcon, path]) => {
           const isActive = activeMenu
             ? activeMenu === label
-            : location.pathname === path ||
-              (path !== "/admin" && location.pathname.startsWith(path + "/"));
+            : pathname === path || (path !== "/warga" && pathname.startsWith(path + "/"));
 
           return (
-            <button
-              key={label}
-              className={isActive ? "active" : ""}
-              onClick={() => handleNavigate(path)}
-            >
+            <button key={label} className={isActive ? "active" : ""} onClick={() => handleNavigate(path)}>
               <MenuIcon size={15} />
               <span>{label}</span>
             </button>
           );
         })}
 
-        <div className="admin-config-label">KONFIGURASI SISTEM</div>
-        <div
-          className={`admin-master-data ${masterDataMenu.some(([, , path]) => location.pathname === path || location.pathname.startsWith(`${path}/`)) ? "active" : ""}`}
-        >
-          <button
-            type="button"
-            className="admin-master-toggle"
-            onClick={() => setMasterDataOpen((value) => !value)}
-          >
-            <FolderOpen size={15} />
-            <span>Master Data</span>
-            <ChevronDown
-              className={masterDataOpen ? "rotated" : ""}
-              size={14}
-            />
-          </button>
-          {masterDataOpen && (
-            <div className="admin-master-submenu">
-              {masterDataMenu.map(([label, MenuIcon, path]) => {
-                const isActive =
-                  location.pathname === path ||
-                  location.pathname.startsWith(path + "/");
-                return (
-                  <button
-                    key={path}
-                    className={isActive ? "active" : ""}
-                    onClick={() => handleNavigate(path)}
-                  >
-                    <MenuIcon size={13} />
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        {isAdmin && <div className="admin-config-label">KONFIGURASI SISTEM</div>}
+        {isAdmin && configurationMenu.map(([label, MenuIcon, path]) => {
+          const isActive = location.pathname === path || location.pathname.startsWith(`${path}/`);
+          return (
+            <button key={path} type="button" className={isActive ? "active" : ""} onClick={() => handleNavigate(path)}>
+              <MenuIcon size={15} />
+              <span>{label}</span>
+            </button>
+          );
+        })}
       </nav>
 
       <div className="admin-sidebar-bottom">
-        <button onClick={() => handleNavigate("/admin/pengaturan")}>
+        {isAdmin && <button onClick={() => handleNavigate("/admin/pengaturan")}>
           <Settings size={15} />
           Pengaturan Sistem
+        </button>}
+
+        <button type="button" onClick={() => handleNavigate("/")}>
+          <House size={15} />
+          Kembali ke Halaman Utama
         </button>
 
         <button className="logout" type="button" onClick={handleLogout}>

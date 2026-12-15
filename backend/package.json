@@ -6,7 +6,12 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "nodemon index.js",
+    "migrate": "node scripts/run-migration.js",
+    "migrate:report-number": "node scripts/run-migration.js report-number",
+    "migrate:category-icon": "node scripts/run-migration.js category-icon",
+    "migrate:report-evidence": "node scripts/run-migration.js report-evidence",
+    "migrate:site-settings": "node scripts/run-migration.js site-settings"
   },
   "keywords": [],
   "author": "",

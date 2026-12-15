@@ -1,35 +1,33 @@
 import { useState } from "react";
-import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Route, Routes, useOutletContext } from "react-router-dom";
 import {
   Bell,
+  Bot,
   Building2,
   ChevronDown,
   CircleHelp,
   Clock3,
-  Eye,
-  FileCheck2,
   FileText,
   Hammer,
+  Headset,
   Heart,
-  Inbox,
-  Lightbulb,
-  Link2,
-  LockKeyhole,
   Mail,
   MapPin,
   Menu,
   Phone,
   Plus,
-  Search,
   Send,
   ShieldCheck,
-  ThumbsUp,
   X,
 } from "lucide-react";
-import { faqs, reports, steps } from "./data/landingData.js";
+import { steps } from "./data/landingData.js";
 import Icon from "./components/Icon.jsx";
 import SiteNavbar from "./components/SiteNavbar.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
+import LatestReports from "./components/LatestReports.jsx";
+import HomeHero from "./components/HomeHero.jsx";
+import LandingFAQ from "./components/LandingFAQ.jsx";
+import HomeStats from "./components/HomeStats.jsx";
 import ReportFormPage from "./pages/ReportFormPage.jsx";
 
 function Header() {
@@ -40,10 +38,7 @@ function Header() {
         <span>Pavo</span>
         <small>Portal Aspirasi Warga</small>
       </a>
-      <nav
-        className={`nav-links ${menuOpen ? "is-open" : ""}`}
-        aria-label="Navigasi utama"
-      >
+      <nav className={`nav-links ${menuOpen ? "is-open" : ""}`} aria-label="Navigasi utama">
         <a className="active" href="#top">
           Beranda
         </a>
@@ -69,156 +64,20 @@ function Header() {
           <Icon icon={ChevronDown} size={14} />
         </div>
       </div>
-      <button
-        className="menu-button"
-        onClick={() => setMenuOpen(!menuOpen)}
-        aria-label="Buka menu"
-      >
+      <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Buka menu">
         {menuOpen ? <Icon icon={X} /> : <Icon icon={Menu} />}
       </button>
     </header>
   );
 }
 
-function Hero() {
-  const [tracking, setTracking] = useState("");
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    alert(
-      tracking
-        ? `Mencari laporan ${tracking}`
-        : "Masukkan kode tiket terlebih dahulu",
-    );
-  };
-  return (
-    <section className="hero">
-      <div className="hero-content">
-        <div className="eyebrow pill">
-          <span className="dot" /> Layanan Resmi Pemerintah Desa Sukamaju
-          Berseri
-        </div>
-        <h1>
-          Suara Warga,
-          <br />
-          <em>Langkah Nyata</em> untuk Desa
-        </h1>
-        <p>
-          Sampaikan aspirasi pembangunan dan pengaduan fasilitas lingkungan Anda
-          dengan mudah, aman, dan transparan. Bersama wujudkan desa yang maju,
-          tanggap, dan berdaya.
-        </p>
-        <div className="hero-buttons">
-          <a className="button button-primary" href="#lapor">
-            <Icon icon={FileText} size={14} /> Buat Laporan Sekarang
-          </a>
-          <a className="button button-outline" href="#cara">
-            <Icon icon={Clock3} size={14} /> Lihat Alur Kerja & Verifikasi
-          </a>
-        </div>
-        <form className="tracker" onSubmit={handleSubmit}>
-          <label>
-            <Icon icon={Search} size={13} /> Punya nomor tiket laporan? Masukkan
-            kode tracking
-          </label>
-          <div>
-            <input
-              value={tracking}
-              onChange={(e) => setTracking(e.target.value)}
-              placeholder="Contoh: SD-2024-0891"
-            />
-            <button className="button button-dark" type="submit">
-              Lacak Status <Icon icon={Link2} size={13} />
-            </button>
-          </div>
-        </form>
-        <div className="hero-proof">
-          <span>
-            <b>
-              <Icon icon={FileCheck2} />
-            </b>{" "}
-            Pekerjaan Terverifikasi
-            <small>Saluran irigasi RW 03 rampung • Hari ini</small>
-          </span>
-          <span className="status-online">
-            ● Balai Desa Sukamaju Berseri • Tanggap & Guyub Rukun
-          </span>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Stats() {
-  const stats = [
-    [
-      "Total Pengaduan Warga",
-      "1.428",
-      "↗ +12 laporan per minggu ini",
-      "mint",
-      Inbox,
-    ],
-    [
-      "Sedang Ditindaklanjuti",
-      "34",
-      "● Dalam penanganan tim teknis",
-      "amber",
-      Hammer,
-    ],
-    [
-      "Selesai Ditangani",
-      "1.382",
-      "◉ Tingkat penyelesaian 96.8%",
-      "mint",
-      CircleHelp,
-    ],
-    [
-      "Aspirasi Terkumpul",
-      "286",
-      "♜ Agenda Musrenbangdes 2024",
-      "mint",
-      Lightbulb,
-    ],
-  ];
-  return (
-    <section className="stats-section" id="aspirasi">
-      <div className="section-kicker">TRANSPARANSI KINERJA PUBLIK</div>
-      <div className="section-heading split">
-        <div>
-          <h2>Capaian Aspirasi & Penanganan</h2>
-        </div>
-        <p>
-          Semua catatan laporan masuk, verifikasi berkas, dan anggaran perbaikan
-          dicatat secara terbuka dan dapat dipantau seluruh rukun warga.
-        </p>
-      </div>
-      <div className="stat-grid">
-        {stats.map(([label, value, note, color, StatIcon]) => (
-          <article className="stat-card" key={label}>
-            <div className="stat-top">
-              <span>{label}</span>
-              <i className={color}>
-                <Icon icon={StatIcon} size={15} />
-              </i>
-            </div>
-            <strong className={color === "amber" ? "orange-number" : ""}>
-              {value}
-            </strong>
-            <small>{note}</small>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function Steps() {
+function Steps({ onOpenAssistant, assistantOpen }) {
   return (
     <section className="steps-section" id="cara">
       <div className="section-kicker">LANGKAH PRAKTIS</div>
       <h2>4 Langkah Mudah Pengaduan Warga</h2>
       <p className="section-intro">
-        Proses penyampaian kendala dan usulan dirancang ramah bagi seluruh warga
-        tanpa birokrasi rumit.
+        Proses penyampaian kendala dan usulan dirancang ramah bagi seluruh warga tanpa birokrasi rumit.
       </p>
       <div className="steps-grid">
         {steps.map(([title, text, note], i) => (
@@ -227,136 +86,33 @@ function Steps() {
             <h3>{title}</h3>
             <p>{text}</p>
             <small>
-              <Icon
-                icon={
-                  i === 0
-                    ? FileText
-                    : i === 1
-                      ? Clock3
-                      : i === 2
-                        ? Hammer
-                        : ShieldCheck
-                }
-                size={11}
-              />{" "}
-              {note}
+              <Icon icon={i === 0 ? FileText : i === 1 ? Clock3 : i === 2 ? Hammer : ShieldCheck} size={11} /> {note}
             </small>
           </article>
         ))}
       </div>
-    </section>
-  );
-}
-
-function Reports() {
-  return (
-    <section className="reports-section" id="laporan">
-      <div className="section-kicker">KETERBUKAAN PUBLIK</div>
-      <div className="section-heading split">
-        <div>
-          <h2>Aspirasi & Pengaduan Terkini</h2>
-          <p>
-            Lihat perkembangan laporan warga yang sedang berlangsung dan
-            diberikan dukungan nyata.
-          </p>
-        </div>
-        <a href="#lapor">
-          Lihat Semua 1.428 Laporan <Icon icon={Link2} size={13} />
-        </a>
-      </div>
-      <div className="report-grid">
-        {reports.map((report) => (
-          <article className="report-card" key={report.title}>
-            <div className="report-labels">
-              <span>{report.type}</span>
-              <span className={`status ${report.statusClass}`}>
-                ● {report.status}
-              </span>
-            </div>
-            <small>Tiket #SD-2024-0412 • 3 hari lalu</small>
-            <h3>{report.title}</h3>
-            <p>{report.text}</p>
-            <div className="report-image">
-              <img src={report.image} alt="" />
-              <b>
-                <Icon icon={FileCheck2} size={11} /> Bukti Selesai Tim Teknis
-              </b>
-            </div>
-            <div className="report-meta">
-              <span>
-                <Icon icon={ThumbsUp} size={12} /> {report.meta}
-              </span>
-              <small>{report.place}</small>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function FAQ() {
-  const [openFaq, setOpenFaq] = useState(null);
-  return (
-    <section className="faq-section">
-      <div className="section-kicker">TANYA JAWAB WARGA</div>
-      <h2>Pertanyaan yang Sering Diajukan</h2>
-      <p className="section-intro">
-        Pelajari lebih lanjut mengenai hak kerahasiaan, alur peninjauan, dan
-        ketentuan penyampaian laporan di Desa Sukamaju.
-      </p>
-      <div className="faq-list">
-        {faqs.map((faq, i) => (
-          <div className={`faq-item ${openFaq === i ? "open" : ""}`} key={faq}>
-            <button onClick={() => setOpenFaq(openFaq === i ? null : i)}>
-              <span>
-                <Icon
-                  icon={
-                    i === 0
-                      ? LockKeyhole
-                      : i === 1
-                        ? Clock3
-                        : i === 2
-                          ? Eye
-                          : Lightbulb
-                  }
-                  size={14}
-                />{" "}
-                {faq}
-              </span>
-              <Icon icon={ChevronDown} size={15} />
-            </button>
-            {openFaq === i && (
-              <p>
-                {i === 0
-                  ? "Data pribadi warga hanya digunakan untuk kebutuhan verifikasi dan dilindungi sesuai kebijakan privasi layanan."
-                  : "Informasi lengkap akan ditampilkan setelah proses verifikasi laporan selesai dilakukan oleh petugas."}
-              </p>
-            )}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function CTA() {
-  return (
-    <section className="cta-section" id="lapor">
-      <div>
-        <div className="eyebrow cta-pill">
-          <Heart size={11} /> Gotong Royong Membangun Desa
-        </div>
-        <h2>Mari Bangun Desa Kita Bersama.</h2>
-        <p>
-          Suara Anda adalah amanah pembangunan. Jangan biarkan kendala di
-          lingkungan terabaikan—laporkan hari ini demi kenyamanan anak cucu kita
-          esok.
-        </p>
-      </div>
-      <a className="button button-light" href="mailto:aduan@sukamaju.desa.id">
-        <Icon icon={Send} size={14} /> Kirim Aspirasi Sekarang
-      </a>
+      <aside className="steps-help" aria-label="Bantuan melapor">
+        <article className="steps-help-card">
+          <span className="steps-help-icon"><Bot size={21} aria-hidden="true" /></span>
+          <h3>Butuh panduan melapor?</h3>
+          <p>Tanyakan berbagai informasi mengenai pengaduan dan aspirasi melalui asisten virtual PAVO.</p>
+          <button
+            className="steps-help-action"
+            type="button"
+            onClick={onOpenAssistant}
+            aria-expanded={assistantOpen}
+            aria-controls={assistantOpen ? "pavo-chat-panel" : undefined}
+          >
+            Tanya PAVO Assistant
+          </button>
+        </article>
+        <article className="steps-help-card steps-help-card--admin">
+          <span className="steps-help-icon"><Headset size={21} aria-hidden="true" /></span>
+          <h3>Butuh bantuan langsung?</h3>
+          <p>Hubungi petugas pelayanan apabila Anda mengalami kendala atau membutuhkan bantuan lebih lanjut.</p>
+          <a className="steps-help-action" href="#kontak-layanan">Hubungi Admin</a>
+        </article>
+      </aside>
     </section>
   );
 }
@@ -368,13 +124,12 @@ function Footer() {
         <div>
           <a className="brand footer-brand" href="#top">
             <span>
-              <Building2 size={15} /> Pemerintah Desa Sukamaju Berseri
+              <Building2 size={15} /> PAVO
             </span>
           </a>
           <p>
-            Sistem saluran aspirasi dan pengaduan terintegrasi, transparan, dan
-            terpercaya bagi kemajuan masyarakat rukun dan pedukuhan se-Desa
-            Sukamaju.
+            Sistem saluran aspirasi dan pengaduan terintegrasi, transparan, dan terpercaya bagi kemajuan masyarakat
+            rukun dan pedukuhan se-Desa Sukamaju.
           </p>
         </div>
         <div>
@@ -392,8 +147,7 @@ function Footer() {
           <p>
             Senin - Kamis: &nbsp;08.00 - 15.30 WIB
             <br />
-            Jumat: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;08.00 - 11.30
-            WIB
+            Jumat: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;08.00 - 11.30 WIB
             <br />
             Sabtu - Minggu: Tutup (Online Aktif)
           </p>
@@ -412,10 +166,7 @@ function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>
-          © 2025 Pemerintah Desa Sukamaju Berseri. Hak Cipta Dilindungi
-          Undang-Undang.
-        </span>
+        <span>© PAVO - 2026.</span>
         <span>Kebijakan Privasi &nbsp;&nbsp; Keterbukaan Informasi Publik</span>
       </div>
     </footer>
@@ -423,16 +174,17 @@ function Footer() {
 }
 
 export default function App() {
+  const { assistantOpen, openAssistant } = useOutletContext();
   return (
     <div className="site-shell">
       <SiteNavbar />
       <main id="top">
-        <Hero />
-        <Stats />
-        <Steps />
-        <Reports />
-        <FAQ />
-        <CTA />
+        <HomeHero />
+        <HomeStats />
+        <Steps onOpenAssistant={openAssistant} assistantOpen={assistantOpen} />
+        <LatestReports type="pengaduan" />
+        <LatestReports type="aspirasi" />
+        <LandingFAQ onOpenAssistant={openAssistant} assistantOpen={assistantOpen} />
       </main>
       <SiteFooter />
     </div>

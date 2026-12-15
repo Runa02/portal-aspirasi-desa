@@ -14,52 +14,16 @@ import {
   MapPin,
   ShieldCheck,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Icon from "../../components/Icon.jsx";
-import AdminSidebarComponent from "./components/AdminSidebar.jsx";
-import AdminTopbarComponent from "./components/AdminTopbar.jsx";
+import { useNavigate } from "react-router-dom";
 
 const kpis = [
-  [
-    "TOTAL PENGADUAN",
-    "1.428",
-    "+12.4%",
-    "Stabil vs bulan lalu",
-    FileText,
-    "green",
-  ],
-  [
-    "PERLU VERIFIKASI SEGERA",
-    "14",
-    "SLA < 24 Jam",
-    "4 Prioritas Mendesak",
-    AlertCircle,
-    "orange",
-  ],
-  [
-    "SEDANG DIKERJAKAN",
-    "34",
-    "Dalam Pengerjaan",
-    "8 Tim PUPR/Kesra",
-    BriefcaseBusiness,
-    "blue",
-  ],
-  [
-    "SELESAI DITUNTASKAN",
-    "1.380",
-    "96.8% Tuntas",
-    "Kepuasan 4.8/5",
-    ClipboardCheck,
-    "mint",
-  ],
-  [
-    "RATA-RATA DURASI SLA",
-    "2.3",
-    "Hari",
-    "Target SOP ≤ 3.0 Hari",
-    Activity,
-    "purple",
-  ],
+  ["TOTAL PENGADUAN", "1.428", "+12.4%", "Stabil vs bulan lalu", FileText, "green"],
+  ["PERLU VERIFIKASI SEGERA", "14", "SLA < 24 Jam", "4 Prioritas Mendesak", AlertCircle, "orange"],
+  ["SEDANG DIKERJAKAN", "34", "Dalam Pengerjaan", "8 Tim PUPR/Kesra", BriefcaseBusiness, "blue"],
+  ["SELESAI DITUNTASKAN", "1.380", "96.8% Tuntas", "Kepuasan 4.8/5", ClipboardCheck, "mint"],
+  ["RATA-RATA DURASI SLA", "2.3", "Hari", "Target SOP ≤ 3.0 Hari", Activity, "purple"],
 ];
 const bars = [
   { month: "Mei (184)", received: 245, done: 205 },
@@ -87,7 +51,7 @@ function KpiCard({ data }) {
   );
 }
 
-function TrendChart() {
+function TrendChart({ bars = [] }) {
   const max = 500;
   return (
     <div className="trend-chart">
@@ -112,87 +76,108 @@ function TrendChart() {
           {bars.map((bar) => (
             <div className="bar-group" key={bar.month}>
               <div className="bar-pair">
-                <i
-                  style={{ height: `${(bar.received / max) * 100}%` }}
-                  title={`${bar.received} diterima`}
-                />
-                <i
-                  style={{ height: `${(bar.done / max) * 100}%` }}
-                  title={`${bar.done} selesai`}
-                />
+                <i style={{ height: `${(bar.received / max) * 100}%` }} title={`${bar.received} diterima`} />
+                <i style={{ height: `${(bar.done / max) * 100}%` }} title={`${bar.done} selesai`} />
               </div>
               <small>{bar.month}</small>
             </div>
           ))}
         </div>
       </div>
-      <div className="chart-insight">
-        <CircleHelp size={14} />
-        <span>
-          <b>Puncak laporan terjadi pada Oktober</b> seiring tingginya curah
-          hujan di Sukamaju, didominasi oleh perbaikan drainase, talang irigasi,
-          dan jalan berlubang.
-        </span>
-      </div>
     </div>
   );
 }
 
-function CategoryChart() {
+function CategoryChart({ categories = [] }) {
+  const total = categories.reduce((sum, item) => sum + Number(item.total || 0), 0);
+  const top = categories[0];
+  const colors = ["dot-infra", "dot-env", "dot-fasum", "dot-admin", "dot-extra", "dot-extra"];
   return (
     <div className="category-chart">
       <div className="donut">
         <div>
-          <b>42%</b>
-          <small>INFRASTRUKTUR</small>
+          <b>{top && total ? `${Math.round((top.total / total) * 100)}%` : "0%"}</b>
+          <small>{top?.name?.toUpperCase() || "BELUM ADA DATA"}</small>
         </div>
       </div>
       <ul>
-        <li>
-          <i className="dot-infra" /> Infrastruktur & Jalan{" "}
-          <b>
-            42%<small>(598)</small>
-          </b>
-        </li>
-        <li>
-          <i className="dot-env" /> Lingkungan & Kebersihan{" "}
-          <b>
-            28%<small>(399)</small>
-          </b>
-        </li>
-        <li>
-          <i className="dot-fasum" /> Penerangan & Fasum{" "}
-          <b>
-            18%<small>(257)</small>
-          </b>
-        </li>
-        <li>
-          <i className="dot-admin" /> Administrasi & Layanan{" "}
-          <b>
-            12%<small>(174)</small>
-          </b>
-        </li>
+        {categories.map((category, index) => (
+          <li key={category.name}>
+            <i className={colors[index]} /> {category.name}{" "}
+            <b>
+              {total ? Math.round((category.total / total) * 100) : 0}%<small>({category.total})</small>
+            </b>
+          </li>
+        ))}
       </ul>
     </div>
   );
 }
 
-const AdminSidebar = AdminSidebarComponent;
-const AdminTopbar = AdminTopbarComponent;
-
 export default function AdminDashboardPage() {
-  const [active, setActive] = useState("Ringkasan");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const navigate = useNavigate();
+  const [dashboard, setDashboard] = useState(null);
+  const [dashboardError, setDashboardError] = useState("");
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_API_URL ?? "http://localhost:3000/api/reports"}/dashboard-summary`)
+      .then(async (response) => {
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.message || "Gagal memuat dashboard.");
+        return body;
+      })
+      .then((body) => setDashboard(body.data))
+      .catch((error) => setDashboardError(error.message));
+  }, []);
+  const summary = dashboard?.kpis ?? { total: 0, waiting: 0, processing: 0, done: 0, avg_days: 0 };
+  const dashboardBars = (dashboard?.trend ?? []).map((item) => ({
+    month: item.month,
+    received: Number(item.received),
+    done: Number(item.done),
+  }));
+  const dashboardCategories = dashboard?.categories ?? [];
+  const dashboardKpis = [
+    [
+      "TOTAL PENGADUAN",
+      Number(summary.total).toLocaleString("id-ID"),
+      "Data realtime",
+      "Dari database laporan",
+      FileText,
+      "green",
+    ],
+    [
+      "PERLU VERIFIKASI SEGERA",
+      Number(summary.waiting).toLocaleString("id-ID"),
+      "Status diajukan",
+      "Menunggu tindakan",
+      AlertCircle,
+      "orange",
+    ],
+    [
+      "SEDANG DIKERJAKAN",
+      Number(summary.processing).toLocaleString("id-ID"),
+      "Status diproses",
+      "Dalam penanganan",
+      BriefcaseBusiness,
+      "blue",
+    ],
+    [
+      "SELESAI DITUNTASKAN",
+      Number(summary.done).toLocaleString("id-ID"),
+      "Status selesai",
+      "Laporan tertangani",
+      ClipboardCheck,
+      "mint",
+    ],
+    [
+      "RATA-RATA DURASI SLA",
+      Number(summary.avg_days).toFixed(1),
+      "Hari",
+      "Berdasarkan laporan selesai",
+      Activity,
+      "purple",
+    ],
+  ];
   return (
-    <div className="admin-page">
-      <AdminSidebar
-        active={active}
-        setActive={setActive}
-        open={sidebarOpen}
-        setOpen={setSidebarOpen}
-      />
-      <div className="admin-content">
-        <AdminTopbar setOpen={setSidebarOpen} />
         <main className="admin-main">
           <div className="admin-eyebrow">
             <ShieldCheck size={14} /> PORTAL ADMINISTRASI DESA TERPADU
@@ -201,16 +186,17 @@ export default function AdminDashboardPage() {
             <div>
               <h1>Pusat Komando & Ringkasan Pelayanan Warga</h1>
               <p>
-                Pantau kinerja penanganan aspirasi, verifikasi pengaduan masuk,
-                dan SLA tindak lanjut aparatur desa secara realtime.
+                Pantau kinerja penanganan aspirasi, verifikasi pengaduan masuk, dan SLA tindak lanjut aparatur desa
+                secara realtime.
               </p>
             </div>
             <span className="date-filter">
               <CalendarDays size={14} /> 30 Hari Terakhir (Oktober 2024)
             </span>
           </div>
+          {dashboardError && <p className="reports-empty">{dashboardError}</p>}
           <section className="kpi-grid">
-            {kpis.map((kpi) => (
+            {dashboardKpis.map((kpi) => (
               <KpiCard data={kpi} key={kpi[0]} />
             ))}
           </section>
@@ -218,7 +204,7 @@ export default function AdminDashboardPage() {
             <article className="visual-card trend-card">
               <h2>Tren Masuk & Penyelesaian Laporan</h2>
               <p>Periode semester berjalan (Mei - Oktober 2024)</p>
-              <TrendChart />
+              <TrendChart bars={dashboardBars} />
             </article>
             <article className="visual-card category-card">
               <div className="visual-title">
@@ -228,15 +214,15 @@ export default function AdminDashboardPage() {
                 </div>
                 <span>1.428 Total</span>
               </div>
-              <CategoryChart />
+              <CategoryChart categories={dashboardCategories} />
             </article>
           </section>
           <section className="admin-bottom-grid">
             <article className="active-area">
               <div>
                 <MapPin size={16} />
-                <b>Wilayah Teraktif: Dusun Krajan RW 02</b>
-                <small>45 laporan aktif dalam penanganan tim</small>
+                <b>Wilayah Teraktif: {dashboard?.activeArea?.name || "Belum ada data"}</b>
+                <small>{dashboard?.activeArea?.total || 0} laporan aktif dalam penanganan tim</small>
               </div>
               <button>
                 Cek Peta <ChevronDown size={13} />
@@ -247,17 +233,12 @@ export default function AdminDashboardPage() {
                 <BarChart3 size={19} />
                 <b>Ringkasan Cepat</b>
               </div>
-              <p>
-                14 laporan perlu verifikasi segera untuk menjaga target SLA
-                pelayanan warga.
-              </p>
-              <button onClick={() => setActive("Pengaduan Masalah")}>
+              <p>{summary.waiting} laporan perlu verifikasi segera untuk menjaga target SLA pelayanan warga.</p>
+              <button onClick={() => navigate("/admin/reports")}>
                 Buka Antrean Verifikasi <ChevronDown size={13} />
               </button>
             </article>
           </section>
         </main>
-      </div>
-    </div>
   );
 }

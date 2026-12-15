@@ -63,11 +63,9 @@ function UserRow({ user, onAction }) {
               {user.name} {verified}
             </b>
             <small>{user.email || "Email belum diisi"}</small>
+            <small className="user-nik-inline">NIK: {maskNik(user.nik)}</small>
           </div>
         </div>
-      </td>
-      <td>
-        <code>{maskNik(user.nik)}</code>
       </td>
       <td>
         <div className="user-place">
@@ -100,18 +98,21 @@ function UserRow({ user, onAction }) {
         <div className="user-actions">
           <button
             type="button"
-            aria-label={`Lihat ${user.name}`}
-            onClick={() => onAction?.("view", user)}
+            aria-label={`Edit ${user.name}`}
+            onClick={() => onAction?.("edit", user)}
           >
             <Edit size={15} />
           </button>
-          <button
-            type="button"
-            aria-label={`Kelola ${user.name}`}
-            onClick={() => onAction?.("manage", user)}
-          >
-            <UserCog size={14} />
-          </button>
+          {!verified && (
+            <button
+              type="button"
+              className="validate-action"
+              aria-label={`Verifikasi ${user.name}`}
+              onClick={() => onAction?.("verify", user)}
+            >
+              <UserCog size={14} />
+            </button>
+          )}
         </div>
       </td>
     </tr>
@@ -139,7 +140,6 @@ export default function UserTable({
             <tr>
               <th>NO.</th>
               <th>PROFIL &amp; NAMA LENGKAP</th>
-              <th>NIK</th>
               <th>WILAYAH DUSUN &amp; RT/RW</th>
               <th>NO. WHATSAPP</th>
               <th>AKTIVITAS TERAKHIR</th>
@@ -150,7 +150,7 @@ export default function UserTable({
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={8} className="reports-empty">
+                <td colSpan={7} className="reports-empty">
                   Memuat data warga...
                 </td>
               </tr>
@@ -164,7 +164,7 @@ export default function UserTable({
               ))
             ) : (
               <tr>
-                <td colSpan={8} className="reports-empty">
+                <td colSpan={7} className="reports-empty">
                   Tidak ada warga ditemukan.
                 </td>
               </tr>

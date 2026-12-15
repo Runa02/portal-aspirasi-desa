@@ -1,26 +1,102 @@
-import { useMemo, useState } from "react";
-import { Activity, CheckCircle2, ClipboardCheck, Filter, MoreVertical, Plus, RefreshCw, Search, UserRound } from "lucide-react";
+import { Plus } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import AdminSidebar from "../components/AdminSidebar.jsx";
 import AdminTopbar from "../components/AdminTopbar.jsx";
+import UserFilters from "../user/components/UserFilters.jsx";
+import UserTable from "../user/components/UserTable.jsx";
 
-const officers = [
-  { name: "Rina Astuti", role: "Operator Pelayanan & Loket", area: "Balai Desa Sukamaju", active: 26, done: 148, status: "Sedang Online", tone: "mint" },
-  { name: "Pak Suyatno", role: "Kaur Pembangunan", area: "Dusun Krajan & Mawar", active: 12, done: 86, status: "Aktif", tone: "mint" },
-  { name: "Mas Rian", role: "Teknisi Kelistrikan Desa", area: "Dusun Kuning", active: 8, done: 54, status: "Aktif", tone: "blue" },
-  { name: "Pak Samad", role: "Koordinator Kebersihan", area: "Dusun Sukamaju", active: 5, done: 42, status: "Tidak Aktif", tone: "gray" },
-];
-
-function Badge({ children, tone = "gray" }) { return <span className={`reports-badge ${tone}`}>{children}</span>; }
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000/api";
 
 export default function IndexOfficers() {
-  const [open, setOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const filtered = useMemo(() => officers.filter((item) => `${item.name} ${item.role} ${item.area}`.toLowerCase().includes(query.toLowerCase())), [query]);
-  return <div className="admin-page reports-page management-page">
-    <AdminSidebar open={open} setOpen={setOpen} /><div className="admin-content"><AdminTopbar setOpen={setOpen} /><main className="admin-main reports-main">
-      <div className="admin-heading"><div><h1>Petugas & Disposisi</h1><p>Atur petugas, pembagian wilayah kerja, dan antrean disposisi laporan warga.</p></div></div>
-      <section className="management-kpis"><article><span><UserRound size={15} /> Total Petugas</span><b>18</b><small>12 petugas aktif</small></article><article><span><ClipboardCheck size={15} /> Perlu Disposisi</span><b className="orange-text">14</b><small>4 prioritas mendesak</small></article><article><span><Activity size={15} /> Sedang Bertugas</span><b>34</b><small>Laporan dalam proses</small></article><article><span><CheckCircle2 size={15} /> Selesai Bulan Ini</span><b>186</b><small>Naik 12% dari bulan lalu</small></article></section>
-      <div className="management-toolbar"><label className="report-search"><Search size={14} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama petugas, jabatan, atau wilayah..." /></label><button><Filter size={13} /> Semua Status</button><button className="manual-report"><Plus size={13} /> Tambah Petugas</button></div>
-      <section className="reports-table-card"><div className="reports-list-heading"><h2>Daftar Petugas <small>{filtered.length} petugas ditampilkan</small></h2><span>Diperbarui: 2 menit yang lalu <RefreshCw size={11} /></span></div><div className="reports-table-wrapper"><table className="reports-table management-table"><thead><tr><th>PETUGAS</th><th>JABATAN / PERAN</th><th>WILAYAH KERJA</th><th>AKTIF DITANGANI</th><th>SELESAI</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>{filtered.map((item) => <tr key={item.name}><td><div className="management-person"><i>{item.name.split(" ").map((part) => part[0]).join("")}</i><b>{item.name}</b></div></td><td>{item.role}</td><td>{item.area}</td><td><strong>{item.active}</strong> laporan</td><td><strong>{item.done}</strong> laporan</td><td><Badge tone={item.tone}>{item.status}</Badge></td><td><div className="management-actions"><button>Detail</button><MoreVertical size={15} /></div></td></tr>)}</tbody></table></div></section>
-    </main></div></div>;
+  const [place, setPlace] = useState("Semua Dusun");
+  const [status, setStatus] = useState("Semua Status");
+  const [page, setPage] = useState(1);
+  const [officers, setOfficers] = useState([]);
+  const [pagination, setPagination] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({ page: String(page), limit: "10", role: "petugas" });
+    if (query.trim()) params.set("search", query.trim());
+    if (place !== "Semua Dusun") params.set("wilayah", place);
+    if (status !== "Semua Status") params.set("status", status);
+
+    setLoading(true);
+    fetch(`${API_BASE_URL}/users?${params}`, { signal: controller.signal })
+      .then(async (response) => {
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.message || "Gagal mengambil data petugas.");
+        return body;
+      })
+      .then((body) => {
+        setOfficers(body.data || []);
+        setPagination(body.pagination || {});
+        setError("");
+      })
+      .catch((requestError) => {
+        if (requestError.name !== "AbortError") setError(requestError.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [page, query, place, status]);
+
+  const places = useMemo(
+    () => [...new Set(officers.map((officer) => officer.wilayah).filter(Boolean))],
+    [officers],
+  );
+  const updateFilter = (setter) => (value) => {
+    setter(value);
+    setPage(1);
+  };
+
+  return (
+    <div className="admin-page reports-page user-page">
+      <AdminSidebar open={sidebarOpen} setOpen={setSidebarOpen} />
+      <div className="admin-content">
+        <AdminTopbar setOpen={setSidebarOpen} />
+        <main className="admin-main reports-main">
+          <div className="admin-heading">
+            <div>
+              <h1>Manajemen Petugas</h1>
+              <p>Kelola akun petugas dan akses pelayanan yang terdaftar di Portal Pavo.</p>
+            </div>
+          </div>
+          <div className="reports-toolbar">
+            <div className="reports-actions">
+              <Link to="/admin/petugas/tambah" className="manual-report">
+                <Plus size={13} /> Tambah Petugas
+              </Link>
+            </div>
+          </div>
+          <UserFilters
+            query={query}
+            place={place}
+            status={status}
+            places={places}
+            onQueryChange={updateFilter(setQuery)}
+            onPlaceChange={updateFilter(setPlace)}
+            onStatusChange={updateFilter(setStatus)}
+          />
+          {error && <p className="reports-empty">{error}</p>}
+          <UserTable
+            users={officers}
+            loading={loading}
+            page={page}
+            totalPages={pagination.totalPages || 1}
+            totalItems={pagination.total || 0}
+            pageSize={pagination.limit || 10}
+            onPageChange={setPage}
+          />
+        </main>
+      </div>
+    </div>
+  );
 }

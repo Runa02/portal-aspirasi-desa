@@ -64,6 +64,7 @@ export default function LoginPage() {
   return (
     <main className="login-page">
       <section className="login-intro" aria-label="Pavo Portal Aspirasi Warga">
+        <img className="login-logo" src="/logo/logo-pavo.png" alt="Logo Pavo Portal Aspirasi Warga" />
         <h1>
           Selamat Datang di Portal
           <br />
@@ -100,7 +101,7 @@ export default function LoginPage() {
       </section>
       <section className="login-card">
         <div className="login-heading">
-          <h2>Masuk ke SuaraDesa</h2>
+          <h2>Masuk ke Pavo</h2>
           <p>
             Masukkan NIK, nomor WhatsApp, atau email terdaftar untuk
             melanjutkan.

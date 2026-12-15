@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   ClipboardCheck,
+  FileImage,
   FileText,
   MapPin,
   Save,
@@ -10,6 +11,9 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { useToast } from "../../../components/Toast.jsx";
+import { readAttachment } from "../../../data/readAttachment.js";
+import { readSession } from "../../../session.js";
 import "./style/status.css";
 
 const API_URL = (
@@ -23,17 +27,6 @@ const statusLabels = {
   ditolak: "Ditolak",
 };
 
-function getCurrentUser() {
-  try {
-    const value =
-      localStorage.getItem("suara_desa_user") ||
-      sessionStorage.getItem("suara_desa_user");
-    return value ? JSON.parse(value) : null;
-  } catch {
-    return null;
-  }
-}
-
 export default function ReportStatusPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -42,14 +35,22 @@ export default function ReportStatusPage() {
   const [status, setStatus] = useState("selesai");
   const [note, setNote] = useState("");
   const [officerId, setOfficerId] = useState("");
+  const [resolutionPhoto, setResolutionPhoto] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const { showToast } = useToast();
   const isAspiration = report?.report_type === "aspirasi";
   const reportsPath = isAspiration ? "/admin/aspirasi" : "/admin/reports";
 
   useEffect(() => {
     const controller = new AbortController();
+    setLoading(true);
+    setReport(null);
+    setError("");
+    setNote("");
+    setOfficerId("");
+    setResolutionPhoto(null);
     Promise.all([
       fetch(`${API_URL}/${encodeURIComponent(id)}`, {
         signal: controller.signal,
@@ -63,6 +64,7 @@ export default function ReportStatusPage() {
           throw new Error(reportResult.message ?? "Laporan tidak ditemukan");
         if (!optionsResponse.ok)
           throw new Error(optionsResult.message ?? "Gagal memuat petugas");
+        if (controller.signal.aborted) return;
         setReport(reportResult.data);
         setStatus(
           reportResult.data.status === "diproses"
@@ -76,19 +78,33 @@ export default function ReportStatusPage() {
       .catch((requestError) => {
         if (requestError.name !== "AbortError") setError(requestError.message);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
     return () => controller.abort();
   }, [id]);
 
   const submit = async (event) => {
     event.preventDefault();
-    const currentUser = getCurrentUser();
-    if (!currentUser?.id)
+    if (saving) return;
+    const session = readSession();
+    if (session?.user.role !== "admin")
       return setError("Sesi admin tidak ditemukan. Silakan login kembali.");
     if (status === "ditolak" && !note.trim())
       return setError("Alasan penolakan wajib diisi.");
     if (status === "diproses" && !officerId)
       return setError("Pilih petugas penanggung jawab terlebih dahulu.");
+    if (status === "selesai") {
+      if (!resolutionPhoto) return setError("Foto hasil penanganan wajib diunggah.");
+      if (
+        !["image/jpeg", "image/png"].includes(resolutionPhoto.type) ||
+        !/\.(jpe?g|png)$/i.test(resolutionPhoto.name) ||
+        resolutionPhoto.size === 0 ||
+        resolutionPhoto.size > 5 * 1024 * 1024
+      ) {
+        return setError("Pilih foto hasil penanganan dalam format JPG atau PNG, maksimal 5 MB.");
+      }
+    }
 
     try {
       setSaving(true);
@@ -97,21 +113,23 @@ export default function ReportStatusPage() {
         `${API_URL}/${encodeURIComponent(id)}/status`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.token}` },
           body: JSON.stringify({
             status,
             note: note.trim(),
-            changed_by: Number(currentUser.id),
             officer_id: officerId ? Number(officerId) : null,
+            ...(status === "selesai" && { resolution_photo: await readAttachment(resolutionPhoto) }),
           }),
         },
       );
       const result = await response.json();
       if (!response.ok)
         throw new Error(result.message ?? "Gagal memperbarui status");
+      showToast("Status laporan berhasil diperbarui.");
       navigate(reportsPath, { replace: true });
     } catch (requestError) {
       setError(requestError.message);
+      showToast(requestError.message, "error");
     } finally {
       setSaving(false);
     }
@@ -172,7 +190,11 @@ export default function ReportStatusPage() {
                   Status baru
                   <select
                     value={status}
-                    onChange={(event) => setStatus(event.target.value)}
+                    onChange={(event) => {
+                      setStatus(event.target.value);
+                      setResolutionPhoto(null);
+                      setError("");
+                    }}
                     disabled={saving}
                   >
                     {Object.entries(statusLabels).map(([value, label]) => (
@@ -216,8 +238,25 @@ export default function ReportStatusPage() {
                     disabled={saving}
                   />
                 </label>
+                {status === "selesai" && (
+                  <label className="report-status-field report-status-evidence">
+                    <span><FileImage size={16} aria-hidden="true" /> Foto hasil penanganan <b className="required">Wajib</b></span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png"
+                      required
+                      disabled={saving}
+                      aria-describedby="report-resolution-hint"
+                      onChange={(event) => {
+                        setResolutionPhoto(event.target.files?.[0] ?? null);
+                        setError("");
+                      }}
+                    />
+                    <small id="report-resolution-hint">JPG atau PNG, maksimal 5 MB. Foto ini akan tampil sebagai bukti setelah penanganan.</small>
+                  </label>
+                )}
                 {error && report && (
-                  <p className="report-status-error">{error}</p>
+                  <p className="report-status-error" role="alert">{error}</p>
                 )}
               </section>
               <div className="report-status-actions">

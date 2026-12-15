@@ -1,18 +1,9 @@
-const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const express = require("express");
 const pool = require("../db");
+const { createToken } = require("../session");
 
 const router = express.Router();
-const TOKEN_SECRET = process.env.AUTH_SECRET || "portal-aspirasi-desa-development-secret";
-
-function createToken(user) {
-  const payload = Buffer.from(
-    JSON.stringify({ sub: user.id, role: user.role, exp: Date.now() + 8 * 60 * 60 * 1000 }),
-  ).toString("base64url");
-  const signature = crypto.createHmac("sha256", TOKEN_SECRET).update(payload).digest("base64url");
-  return `${payload}.${signature}`;
-}
 
 router.post("/login", async (req, res) => {
   const identity = typeof req.body?.identity === "string" ? req.body.identity.trim() : "";

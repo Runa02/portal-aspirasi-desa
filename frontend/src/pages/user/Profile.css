@@ -1,0 +1,131 @@
+.resident-profile .user-profile-card {
+  flex-wrap: wrap;
+}
+
+.resident-profile .user-profile-avatar {
+  flex: 0 0 64px;
+}
+
+.resident-profile .user-profile-info > div,
+.resident-profile .user-profile-info span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.resident-profile .user-profile-info svg {
+  flex-shrink: 0;
+}
+
+.resident-profile .user-profile-info span {
+  color: #65748b;
+  font-size: 13px;
+}
+
+.resident-profile .user-profile-info b {
+  font-size: 14px;
+}
+
+.resident-profile-edit {
+  margin-inline-start: auto;
+}
+
+.resident-profile-panel {
+  margin-top: 16px;
+  padding: clamp(16px, 2.5vw, 25px);
+  border: 1px solid #e2e9ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.resident-profile-panel h2 {
+  margin: 0 0 16px;
+  font: 700 20px "Plus Jakarta Sans", sans-serif;
+}
+
+.resident-profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.resident-profile-fields label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  color: #344c62;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.resident-profile-fields :is(input, select, textarea) {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #dce5ed;
+  border-radius: 8px;
+  color: #25364e;
+  background: #f9fbfd;
+  font: 14px/1.5 "DM Sans", sans-serif;
+}
+
+.resident-profile-fields :is(input, select, textarea):focus {
+  outline: 2px solid #347762;
+  outline-offset: 1px;
+}
+
+.resident-profile-fields textarea {
+  resize: vertical;
+}
+
+.resident-profile-fields small {
+  color: #65748b;
+  font-weight: 500;
+}
+
+.resident-profile-wide {
+  grid-column: 1 / -1;
+}
+
+.resident-profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.resident-profile-cancel {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid #dce5ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #344c62;
+  font: 700 13px "DM Sans", sans-serif;
+  cursor: pointer;
+}
+
+.resident-profile button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.resident-profile-error {
+  margin: 12px 0 0;
+  color: #a1424b;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .resident-profile-edit {
+    margin-inline-start: 0;
+  }
+
+  .resident-profile-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

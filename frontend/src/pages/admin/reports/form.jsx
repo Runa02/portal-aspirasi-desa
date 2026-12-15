@@ -1,18 +1,10 @@
-import {
-  ArrowLeft,
-  CheckCircle2,
-  FileImage,
-  MapPin,
-  Save,
-  Send,
-  X,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileImage, MapPin, Save, Send, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useToast } from "../../../components/Toast.jsx";
 import "./style/form.css";
 
-const API_URL =
-  import.meta.env.VITE_API_URL ?? "http://localhost:3000/api/reports";
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000/api/reports";
 
 const initialForm = {
   category_id: "",
@@ -25,9 +17,7 @@ const initialForm = {
 export default function ReportForm() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const reportType = searchParams.get("report_type") === "aspirasi"
-    ? "aspirasi"
-    : "pengaduan";
+  const reportType = searchParams.get("report_type") === "aspirasi" ? "aspirasi" : "pengaduan";
   const isAspiration = reportType === "aspirasi";
   const reportLabel = isAspiration ? "Aspirasi" : "Pengaduan";
   const [form, setForm] = useState(initialForm);
@@ -36,6 +26,7 @@ export default function ReportForm() {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
   const [attachment, setAttachment] = useState(null);
+  const { showToast } = useToast();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -46,15 +37,11 @@ export default function ReportForm() {
           signal: controller.signal,
         });
         const result = await response.json();
-        if (!response.ok)
-          throw new Error(result.message ?? "Gagal memuat pilihan form");
+        if (!response.ok) throw new Error(result.message ?? "Gagal memuat pilihan form");
 
-        setCategories(
-          Array.isArray(result.categories) ? result.categories : [],
-        );
+        setCategories(Array.isArray(result.categories) ? result.categories : []);
       } catch (error) {
-        if (error.name !== "AbortError")
-          setMessage({ type: "error", text: error.message });
+        if (error.name !== "AbortError") setMessage({ type: "error", text: error.message });
       } finally {
         if (!controller.signal.aborted) setLoadingOptions(false);
       }
@@ -78,9 +65,7 @@ export default function ReportForm() {
     }
 
     const extension = file.name.split(".").pop()?.toLowerCase();
-    const isAllowed =
-      ["png", "jpg", "jpeg"].includes(extension) &&
-      ["image/png", "image/jpeg"].includes(file.type);
+    const isAllowed = ["png", "jpg", "jpeg"].includes(extension) && ["image/png", "image/jpeg"].includes(file.type);
     if (!isAllowed) {
       event.target.value = "";
       setAttachment(null);
@@ -130,12 +115,7 @@ export default function ReportForm() {
       return;
     }
 
-    if (
-      !form.category_id ||
-      !form.title.trim() ||
-      !form.description.trim() ||
-      !form.location.trim()
-    ) {
+    if (!form.category_id || !form.title.trim() || !form.description.trim() || !form.location.trim()) {
       setMessage({
         type: "error",
         text: "Lengkapi semua field wajib terlebih dahulu.",
@@ -168,16 +148,14 @@ export default function ReportForm() {
         }),
       });
       const result = await response.json();
-      if (!response.ok)
-        throw new Error(result.message ?? `Gagal menyimpan ${reportLabel.toLowerCase()}`);
+      if (!response.ok) throw new Error(result.message ?? `Gagal menyimpan ${reportLabel.toLowerCase()}`);
 
       setMessage({ type: "success", text: `${reportLabel} berhasil dibuat.` });
-      window.setTimeout(
-        () => navigate(isAspiration ? "/admin/aspirasi" : "/admin/reports"),
-        700,
-      );
+      showToast(`${reportLabel} berhasil dibuat.`);
+      window.setTimeout(() => navigate(isAspiration ? "/admin/aspirasi" : "/admin/reports"), 700);
     } catch (error) {
       setMessage({ type: "error", text: error.message });
+      showToast(error.message, "error");
     } finally {
       setSubmitting(false);
     }
@@ -185,187 +163,157 @@ export default function ReportForm() {
 
   return (
     <main className="admin-main admin-report-form-main report-queue-page">
-          <div className="admin-report-form-heading">
-            <div>
-              <Link
-                to={isAspiration ? "/admin/aspirasi" : "/admin/reports"}
-                className="form-back-link"
-              >
-                <ArrowLeft size={14} /> Kembali ke {reportLabel}
-              </Link>
-              <h1>Buat {reportLabel} Baru</h1>
-              <p>
-                Input laporan warga dengan field yang sesuai struktur database
-                {isAspiration ? " aspirasi." : " pengaduan."}
-              </p>
-            </div>
+      <div className="admin-report-form-heading">
+        <div>
+          <Link to={isAspiration ? "/admin/aspirasi" : "/admin/reports"} className="form-back-link">
+            <ArrowLeft size={14} /> Kembali ke {reportLabel}
+          </Link>
+          <h1>Buat {reportLabel} Baru</h1>
+          <p>
+            Input laporan warga dengan field yang sesuai struktur database
+            {isAspiration ? " aspirasi." : " pengaduan."}
+          </p>
+        </div>
+      </div>
+
+      <form className="admin-report-form-card" onSubmit={submit}>
+        {message.text && (
+          <div className={`admin-form-message ${message.type}`}>
+            <CheckCircle2 size={15} /> {message.text}
           </div>
+        )}
 
-          <form className="admin-report-form-card" onSubmit={submit}>
-            {message.text && (
-              <div className={`admin-form-message ${message.type}`}>
-                <CheckCircle2 size={15} /> {message.text}
-              </div>
-            )}
+        <div className="admin-form-section-title">
+          <span>01</span>
+          <div>
+            <h2>Identitas Laporan</h2>
+            <p>Kategori dan status awal laporan.</p>
+          </div>
+        </div>
+        <div className="admin-form-grid">
+          <label className="admin-form-field">
+            <span>
+              Kategori <b>*</b>
+            </span>
+            <select
+              name="category_id"
+              value={form.category_id}
+              onChange={updateField}
+              required
+              disabled={loadingOptions}
+            >
+              <option value="">{loadingOptions ? "Memuat kategori..." : "Pilih kategori"}</option>
+              {categories.map((category) => (
+                <option value={category.id} key={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="admin-form-field">
+            <span>
+              Status Awal <b>*</b>
+            </span>
+            <select name="status" value={form.status} onChange={updateField}>
+              <option value="diajukan">Diajukan</option>
+              <option value="diproses">Diproses</option>
+              <option value="selesai">Selesai</option>
+              <option value="ditolak">Ditolak</option>
+            </select>
+          </label>
+        </div>
 
-            <div className="admin-form-section-title">
-              <span>01</span>
-              <div>
-                <h2>Identitas Laporan</h2>
-                <p>Kategori dan status awal laporan.</p>
-              </div>
+        <div className="admin-form-section-title">
+          <span>02</span>
+          <div>
+            <h2>Detail {reportLabel}</h2>
+            <p>Jelaskan laporan secara jelas agar mudah diverifikasi petugas.</p>
+          </div>
+        </div>
+        <div className="admin-form-grid">
+          <label className="admin-form-field">
+            <span>
+              Judul Laporan <b>*</b>
+              <small>{form.title.length}/200 karakter</small>
+            </span>
+            <input
+              name="title"
+              value={form.title}
+              onChange={updateField}
+              maxLength={200}
+              placeholder="Contoh: Lampu jalan desa padam di depan balai warga"
+              required
+            />
+          </label>
+          <label className="admin-form-field">
+            <span>
+              Lokasi / Alamat Kejadian <b>*</b>
+            </span>
+            <div className="admin-input-with-icon">
+              <MapPin size={15} />
+              <input
+                name="location"
+                value={form.location}
+                onChange={updateField}
+                placeholder="Contoh: Dusun Krajan, RW 02, dekat balai desa"
+                required
+              />
             </div>
-            <div className="admin-form-grid">
-              <label className="admin-form-field">
-                <span>
-                  Kategori <b>*</b>
-                </span>
-                <select
-                  name="category_id"
-                  value={form.category_id}
-                  onChange={updateField}
-                  required
-                  disabled={loadingOptions}
-                >
-                  <option value="">
-                    {loadingOptions ? "Memuat kategori..." : "Pilih kategori"}
-                  </option>
-                  {categories.map((category) => (
-                    <option value={category.id} key={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="admin-form-field">
-                <span>
-                  Status Awal <b>*</b>
-                </span>
-                <select
-                  name="status"
-                  value={form.status}
-                  onChange={updateField}
-                >
-                  <option value="diajukan">Diajukan</option>
-                  <option value="diproses">Diproses</option>
-                  <option value="selesai">Selesai</option>
-                  <option value="ditolak">Ditolak</option>
-                </select>
-              </label>
-            </div>
-
-            <div className="admin-form-section-title">
-              <span>02</span>
-              <div>
-                <h2>Detail {reportLabel}</h2>
-                <p>
-                  Jelaskan laporan secara jelas agar mudah diverifikasi petugas.
-                </p>
-              </div>
-            </div>
-            <div className="admin-form-grid">
-              <label className="admin-form-field">
-                <span>
-                  Judul Laporan <b>*</b>
-                  <small>{form.title.length}/200 karakter</small>
-                </span>
-                <input
-                  name="title"
-                  value={form.title}
-                  onChange={updateField}
-                  maxLength={200}
-                  placeholder="Contoh: Lampu jalan desa padam di depan balai warga"
-                  required
-                />
-              </label>
-              <label className="admin-form-field">
-                <span>
-                  Lokasi / Alamat Kejadian <b>*</b>
-                </span>
-                <div className="admin-input-with-icon">
-                  <MapPin size={15} />
-                  <input
-                    name="location"
-                    value={form.location}
-                    onChange={updateField}
-                    placeholder="Contoh: Dusun Krajan, RW 02, dekat balai desa"
-                    required
-                  />
-                </div>
-              </label>
-              <label className="admin-form-field">
-                <span>
-                  Deskripsi Lengkap <b>*</b>
-                </span>
-                <textarea
-                  name="description"
-                  value={form.description}
-                  onChange={updateField}
-                  rows={6}
-                  placeholder="Tuliskan kondisi, kronologi, dan dampak laporan..."
-                  required
-                />
-              </label>
-              <div className="admin-form-field admin-attachment-field">
-                <span>
-                  Bukti Foto <small>Opsional · PNG/JPG maksimal 5 MB</small>
-                </span>
-                <label className="admin-file-dropzone">
-                  <FileImage size={20} />
-                  <span>
-                    <b>
-                      {attachment
-                        ? attachment.name
-                        : "Pilih foto bukti laporan"}
-                    </b>
-                    <small>
-                      {attachment
-                        ? `${(attachment.size / 1024 / 1024).toFixed(2)} MB`
-                        : "Format yang didukung: PNG, JPG, JPEG"}
-                    </small>
-                  </span>
-                  <input
-                    type="file"
-                    accept=".png,.jpg,.jpeg,image/png,image/jpeg"
-                    onChange={updateAttachment}
-                  />
-                </label>
-                {attachment && (
-                  <button
-                    className="admin-file-remove"
-                    type="button"
-                    onClick={removeAttachment}
-                  >
-                    <X size={13} /> Hapus file
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="admin-form-actions">
-              <Link
-                to={isAspiration ? "/admin/aspirasi" : "/admin/reports"}
-                className="admin-form-cancel"
-              >
-                Batal
-              </Link>
-              <button
-                type="submit"
-                className="admin-form-submit"
-                disabled={submitting || loadingOptions}
-              >
-                {submitting ? (
-                  <>
-                    <Save size={15} /> Menyimpan...
-                  </>
-                ) : (
-                  <>
-                    <Send size={15} /> Simpan {reportLabel}
-                  </>
-                )}
+          </label>
+          <label className="admin-form-field">
+            <span>
+              Deskripsi Lengkap <b>*</b>
+            </span>
+            <textarea
+              name="description"
+              value={form.description}
+              onChange={updateField}
+              rows={6}
+              placeholder="Tuliskan kondisi, kronologi, dan dampak laporan..."
+              required
+            />
+          </label>
+          <div className="admin-form-field admin-attachment-field">
+            <span>
+              Bukti Foto <small>Opsional · PNG/JPG maksimal 5 MB</small>
+            </span>
+            <label className="admin-file-dropzone">
+              <FileImage size={20} />
+              <span>
+                <b>{attachment ? attachment.name : "Pilih foto bukti laporan"}</b>
+                <small>
+                  {attachment
+                    ? `${(attachment.size / 1024 / 1024).toFixed(2)} MB`
+                    : "Format yang didukung: PNG, JPG, JPEG"}
+                </small>
+              </span>
+              <input type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" onChange={updateAttachment} />
+            </label>
+            {attachment && (
+              <button className="admin-file-remove" type="button" onClick={removeAttachment}>
+                <X size={13} /> Hapus file
               </button>
-            </div>
-          </form>
+            )}
+          </div>
+        </div>
+
+        <div className="admin-form-actions">
+          <Link to={isAspiration ? "/admin/aspirasi" : "/admin/reports"} className="admin-form-cancel">
+            Batal
+          </Link>
+          <button type="submit" className="admin-form-submit" disabled={submitting || loadingOptions}>
+            {submitting ? (
+              <>
+                <Save size={15} /> Menyimpan...
+              </>
+            ) : (
+              <>
+                <Send size={15} /> Simpan {reportLabel}
+              </>
+            )}
+          </button>
+        </div>
+      </form>
     </main>
   );
 }

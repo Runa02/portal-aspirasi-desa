@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS user_profiles (
 CREATE TABLE IF NOT EXISTS categories (
   id BIGSERIAL PRIMARY KEY,
   name VARCHAR(100) NOT NULL UNIQUE,
-  description TEXT
+  description TEXT,
+  icon VARCHAR(32) NOT NULL DEFAULT 'folder-tree'
 );
 
 CREATE TABLE IF NOT EXISTS reports (
@@ -43,8 +44,26 @@ CREATE TABLE IF NOT EXISTS reports (
     CHECK (status IN ('diajukan','diproses','selesai','ditolak')),
   report_type VARCHAR(20) NOT NULL DEFAULT 'pengaduan' CHECK (report_type IN ('pengaduan', 'aspirasi')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  number_report TEXT GENERATED ALWAYS AS (
+    'SD-' || EXTRACT(YEAR FROM created_at AT TIME ZONE 'Asia/Jakarta')::integer::text
+    || '-' || LPAD(id::text, GREATEST(4, LENGTH(id::text)), '0')
+  ) STORED NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  village_name VARCHAR(160) NOT NULL DEFAULT 'Desa Sukamaju Berseri',
+  description TEXT NOT NULL DEFAULT 'Sistem saluran aspirasi dan pengaduan terintegrasi, transparan, dan terpercaya bagi kemajuan masyarakat desa.',
+  admin_email VARCHAR(180), phone VARCHAR(25), whatsapp VARCHAR(25), address TEXT,
+  weekday_hours VARCHAR(120) NOT NULL DEFAULT 'Senin - Kamis: 08.00 - 15.30 WIB',
+  friday_hours VARCHAR(120) NOT NULL DEFAULT 'Jumat: 08.00 - 11.30 WIB',
+  weekend_hours VARCHAR(120) NOT NULL DEFAULT 'Sabtu - Minggu: Tutup (Online Aktif)',
+  latitude NUMERIC(10, 7), longitude NUMERIC(10, 7),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+INSERT INTO site_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS report_attachments (
   id BIGSERIAL PRIMARY KEY,
@@ -55,6 +74,7 @@ CREATE TABLE IF NOT EXISTS report_attachments (
   file_path TEXT NOT NULL,
   file_type VARCHAR(100),
   file_size BIGINT,
+  purpose VARCHAR(16) NOT NULL DEFAULT 'before' CHECK (purpose IN ('before', 'after')),
 
   uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -100,6 +120,7 @@ CREATE TABLE IF NOT EXISTS report_assignments (
 CREATE INDEX IF NOT EXISTS idx_reports_user_id ON reports(user_id);
 CREATE INDEX IF NOT EXISTS idx_reports_category_id ON reports(category_id);
 CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_reports_number_report ON reports (number_report);
 CREATE INDEX IF NOT EXISTS idx_comments_report_id ON comments(report_id);
 CREATE INDEX IF NOT EXISTS idx_report_status_history_report_id ON report_status_history(report_id);
 COMMIT;
