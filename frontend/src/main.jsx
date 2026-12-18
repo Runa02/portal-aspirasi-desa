@@ -7,6 +7,7 @@ import PublicReportsPage from "./pages/PublicReportsPage.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import PublicReportDetailPage from "./pages/PublicReportDetailPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage.jsx";
 import AdminReportPage from "./pages/admin/reports/Index.jsx";
 import AdminReportFormPage from "./pages/admin/reports/form.jsx";
@@ -69,6 +70,7 @@ createRoot(document.getElementById("root")).render(
       <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
         <Route path="/lapor" element={<CitizenRoute><ReportFormPage /></CitizenRoute>} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/pantau-laporan" element={<PublicReportsPage />} />

@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS user_profiles (
   address TEXT,
   rt VARCHAR(3),
   rw VARCHAR(3),
-  nik VARCHAR(16) UNIQUE CHECK (nik IS NULL OR nik ~ '^[0-9]{16}$')
+  nik VARCHAR(16) UNIQUE CHECK (nik IS NULL OR nik ~ '^[0-9]{16}$'),
+  is_verified BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE IF NOT EXISTS categories (

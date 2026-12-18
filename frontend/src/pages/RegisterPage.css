@@ -1,0 +1,485 @@
+.register-page {
+    min-height: 100vh;
+    padding: 34px 20px 48px;
+    background: #f5f7ff;
+    color: #253a51;
+}
+.register-card,
+.register-help {
+    width: min(100%, 720px);
+    margin: 0 auto;
+}
+.register-card {
+    padding: 26px 30px 22px;
+    border: 1px solid #e6eaf4;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px #243b5a12;
+}
+.register-heading {
+    text-align: center;
+}
+.register-back {
+    display: block;
+    margin-bottom: 10px;
+    color: #347762;
+    font-size: 11px;
+    text-align: left;
+    text-decoration: none;
+}
+.register-heading h1 {
+    margin: 0 0 7px;
+    font:
+        800 23px/1.2 "Plus Jakarta Sans",
+        sans-serif;
+    letter-spacing: -0.5px;
+}
+.register-heading p {
+    max-width: 560px;
+    margin: 0 auto 21px;
+    color: #7a8799;
+    font-size: 11px;
+    line-height: 1.55;
+}
+.register-notice {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    padding: 12px 13px;
+    border-radius: 7px;
+    background: #eef3ff;
+    color: #347762;
+}
+.register-notice div {
+    display: grid;
+    gap: 3px;
+}
+.register-notice b {
+    font-size: 11px;
+}
+.register-notice span {
+    color: #687a8e;
+    font-size: 10px;
+    line-height: 1.4;
+}
+.register-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px 16px;
+}
+.register-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 7px;
+}
+.register-field-wide {
+    grid-column: span 2;
+}
+.register-field > b {
+    color: #42566d;
+    font-size: 11px;
+}
+.register-field b i {
+    color: #d95f67;
+    font-style: normal;
+}
+.register-field > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 11px;
+    border: 1px solid #e3e8ef;
+    border-radius: 7px;
+    background: #fff;
+    color: #7c9d93;
+}
+.register-field > span:focus-within {
+    border-color: #4a917b;
+    box-shadow: 0 0 0 3px #34776214;
+}
+.register-field input,
+.register-field select {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #556b80;
+    font:
+        11px "DM Sans",
+        sans-serif;
+}
+.register-field select {
+    cursor: pointer;
+}
+.register-field button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #8a98a9;
+    cursor: pointer;
+}
+.register-field small {
+    color: #8996a6;
+    font-size: 9px;
+}
+.register-agreement {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 19px 0 15px;
+    color: #718097;
+    font-size: 10px;
+    line-height: 1.45;
+}
+.register-agreement input {
+    accent-color: #347762;
+    margin-top: 2px;
+}
+.register-status {
+    margin: 0 0 13px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 11px;
+}
+.register-status.error {
+    background: #fff0f1;
+    color: #b34d5a;
+}
+.register-submit {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px;
+    border: 0;
+    border-radius: 6px;
+    background: #1f624f;
+    color: #fff;
+    font:
+        700 11px "DM Sans",
+        sans-serif;
+    cursor: pointer;
+}
+.register-submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+.register-login-link {
+    margin-top: 17px;
+    padding: 11px;
+    text-align: center;
+    border-radius: 6px;
+    background: #eef2ff;
+    color: #78869a;
+    font-size: 10px;
+}
+.register-login-link a {
+    color: #347762;
+    font-weight: 700;
+    text-decoration: none;
+}
+.register-help {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 13px 15px;
+    border: 1px solid #dbe6ff;
+    border-radius: 10px;
+    background: #e8efff;
+    color: #347762;
+}
+.register-help b {
+    display: block;
+    color: #42566d;
+    font-size: 11px;
+}
+.register-help p {
+    margin: 4px 0 0;
+    color: #718097;
+    font-size: 10px;
+    line-height: 1.45;
+}
+.register-help svg {
+    flex: 0 0 auto;
+}
+@media (max-width: 600px) {
+    .register-page {
+        padding: 18px 12px 30px;
+    }
+    .register-card {
+        padding: 20px 16px 17px;
+    }
+    .register-heading h1 {
+        font-size: 20px;
+    }
+    .register-form-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+    .register-field-wide {
+        grid-column: auto;
+    }
+    .register-heading p {
+        font-size: 10px;
+    }
+    .register-notice {
+        margin-bottom: 17px;
+    }
+}
+.register-heading h1 {
+    font-size: 27px;
+}
+.register-heading p {
+    font-size: 13px;
+}
+.register-notice {
+    padding: 14px 15px;
+}
+.register-notice b {
+    font-size: 13px;
+}
+.register-notice span {
+    font-size: 12px;
+}
+.register-form-grid {
+    gap: 17px 18px;
+}
+.register-field {
+    gap: 8px;
+}
+.register-field > b {
+    font-size: 13px;
+}
+.register-field > span {
+    min-height: 48px;
+    padding: 0 13px;
+}
+.register-field input,
+.register-field select {
+    font-size: 13px;
+}
+.register-field small {
+    font-size: 11px;
+}
+.register-agreement {
+    font-size: 12px;
+}
+.register-status {
+    font-size: 13px;
+}
+.register-submit {
+    padding: 13px;
+    font-size: 13px;
+}
+.register-login-link {
+    font-size: 12px;
+}
+.register-help b {
+    font-size: 13px;
+}
+.register-help p {
+    font-size: 12px;
+}
+@media (max-width: 600px) {
+    .register-heading h1 {
+        font-size: 23px;
+    }
+    .register-heading p {
+        font-size: 12px;
+    }
+    .register-form-grid {
+        gap: 15px;
+    }
+}
+.register-confirm-modal {
+    width: 100px;
+    padding: 32px 34px 30px;
+    border-radius: 20px;
+}
+.register-confirm-icon {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 18px;
+}
+.register-confirm-modal h2 {
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+.register-confirm-modal p {
+    font-size: 17px;
+    line-height: 1.45;
+}
+.register-confirm-actions {
+    gap: 13px;
+    margin-top: 27px;
+    max-width: 420px;
+}
+.register-confirm-actions button {
+    min-height: 52px;
+    font-size: 17px;
+}
+.register-confirm-modal {
+    width: min(100%, 440px);
+    padding: 24px 27px 23px;
+    border-radius: 17px;
+}
+.register-confirm-icon {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 13px;
+}
+.register-confirm-modal h2 {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+.register-confirm-modal p {
+    font-size: 14px;
+    line-height: 1.45;
+}
+.register-confirm-actions {
+    gap: 10px;
+    margin-top: 21px;
+    max-width: 340px;
+}
+.register-confirm-actions button {
+    min-height: 45px;
+    font-size: 15px;
+}
+@media (max-width: 600px) {
+    .register-confirm-modal {
+        padding: 28px 18px 23px;
+    }
+    .register-confirm-icon {
+        width: 56px;
+        height: 56px;
+        margin-bottom: 15px;
+    }
+    .register-confirm-modal h2 {
+        font-size: 20px;
+    }
+    .register-confirm-modal p {
+        font-size: 14px;
+    }
+    .register-confirm-actions {
+        margin-top: 22px;
+    }
+    .register-confirm-actions button {
+        min-height: 48px;
+        font-size: 16px;
+    }
+}
+.register-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: #111827aa;
+}
+.register-confirm-modal {
+    width: min(100%, 360px);
+    padding: 20px 22px 19px;
+    border: 1px solid #e7e7e7;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 22px 70px #10182840;
+    text-align: center;
+}
+.register-confirm-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 10px;
+    color: #ff873f;
+    stroke-width: 1.5;
+}
+.register-confirm-modal h2 {
+    margin: 0 0 13px;
+    color: #101010;
+    font: 800 17px/1.25 "Plus Jakarta Sans", sans-serif;
+}
+.register-confirm-modal p {
+    max-width: 580px;
+    margin: 0 auto;
+    color: #303030;
+    font: 400 12px/1.4 "DM Sans", sans-serif;
+}
+.register-confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 17px auto 0;
+    max-width: 280px;
+}
+.register-confirm-actions button {
+    min-height: 40px;
+    border-radius: 8px;
+    font: 700 13px "DM Sans", sans-serif;
+    cursor: pointer;
+}
+.register-confirm-cancel {
+    border: 1px solid #b7b7b7;
+    background: #f7f7f7;
+    color: #111;
+}
+.register-confirm-submit {
+    border: 0;
+    background: #347762;
+    color: #fff;
+}
+.register-confirm-submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+@keyframes confirmBackdropFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes confirmModalFadeIn {
+    from { opacity: 0; transform: translateY(12px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.register-modal-backdrop {
+    animation: confirmBackdropFadeIn .2s ease-out both;
+}
+.register-confirm-modal {
+    animation: confirmModalFadeIn .24s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+    .register-modal-backdrop,
+    .register-confirm-modal {
+        animation: none;
+    }
+}
+@media (max-width: 600px) {
+    .register-confirm-modal {
+        padding: 20px 16px 18px;
+        border-radius: 15px;
+    }
+    .register-confirm-icon {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 10px;
+    }
+    .register-confirm-modal h2 {
+        font-size: 17px;
+    }
+    .register-confirm-modal p {
+        font-size: 12px;
+    }
+    .register-confirm-actions {
+        gap: 8px;
+        margin-top: 17px;
+    }
+    .register-confirm-actions button {
+        min-height: 40px;
+        font-size: 13px;
+    }
+}
